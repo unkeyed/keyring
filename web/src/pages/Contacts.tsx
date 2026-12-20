@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { api, parseID, type CompanyID, type Contact, type ContactQuery } from "../api";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useSearchParams } from "react-router";
+import { api, parseID, type CompanyID, type Contact, type ContactQuery, type ProviderStatus } from "../api";
 import { companyLabel, contactLabel } from "../format";
 import { keys, usePrefetch, useProviders, useStages, useStatus, useTags } from "../queries";
-import { Avatar, Badge, Button, cx, EmptyState, ErrorNote, Icon, inputClass, Kbd, ListSkeleton, listShortcuts, PageHeader, ProgressBar, RelativeTime, selectClass, SearchKbd, ShortcutsHelp, useWide } from "../ui";
+import { Avatar, Badge, Button, cx, EmptyState, ErrorNote, Icon, inputClass, ListSkeleton, RelativeTime, selectClass, useWide } from "../ui";
+import { DirectoryHeader, DirectoryToolbar, directoryCard, directoryGrid, mobileRow, useDirectoryRows, useDirectoryView, type DirectoryRow } from "../components/Directory";
+import { StageBadge, stageLabel } from "../components/Stage";
+import { ProviderMark } from "../components/ProviderMark";
 import { NewContactDialog } from "../components/CreateDialogs";
-import { useRowNav } from "../components/RowNav";
 import { Onboarding } from "./Onboarding";
 
 const ranges = {
@@ -15,7 +17,7 @@ const ranges = {
   "7d": { label: "Last 7 days", days: 7 },
   "30d": { label: "Last 30 days", days: 30 },
   "90d": { label: "Last 90 days", days: 90 },
-  custom: { label: "Custom range…", days: 0 },
+  custom: { label: "Custom", days: 0 },
 } as const;
 type Range = keyof typeof ranges;
 
@@ -39,7 +41,7 @@ function readFilters(p: URLSearchParams): Filters {
     tag: p.get("tag") ?? "",
     provider: p.get("provider") ?? "",
     company: parseID<CompanyID>(p.get("company") ?? undefined),
-    signed: signed in ranges ? (signed as Range) : "",
+    signed: Object.hasOwn(ranges, signed) ? (signed as Range) : "",
     after: p.get("after") ?? "",
     before: p.get("before") ?? "",
   };
@@ -51,6 +53,7 @@ const isFiltered = (f: Filters) => Boolean(f.q) || activeFilters(f) > 0;
 
 const startOfDay = (ymd: string, plusDays = 0) => {
   const d = new Date(`${ymd}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return undefined;
   d.setDate(d.getDate() + plusDays);
   return d.toISOString();
 };
@@ -75,14 +78,10 @@ function toQuery(f: Filters, cursor: string | undefined): ContactQuery {
   return q;
 }
 
-/** The row to reselect when coming Back from a contact. */
-let lastOpened: Contact["id"] | null = null;
-
 export function Contacts() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const filtered = isFiltered(filters);
-  const navigate = useNavigate();
   const status = useStatus();
   const wide = useWide();
 
@@ -118,65 +117,60 @@ export function Contacts() {
   const rows = list.data?.pages.flatMap((p) => p.items ?? []) ?? [];
   const empty = list.isSuccess && rows.length === 0;
   const stale = list.isPlaceholderData;
+  const qc = useQueryClient();
+  // The list polls for sign-ups. Refresh related views only when the newest record changes.
+  const firstId = rows[0]?.id ?? null;
+  const previousFirst = useRef<typeof firstId | undefined>(undefined);
+  useEffect(() => {
+    if (!list.isSuccess || stale || filtered) return;
+    if (previousFirst.current !== undefined && previousFirst.current !== firstId) {
+      void qc.invalidateQueries({ queryKey: keys.status });
+      void qc.invalidateQueries({ queryKey: keys.tags });
+      void qc.invalidateQueries({ queryKey: keys.companies });
+    }
+    previousFirst.current = firstId;
+  }, [filtered, firstId, list.isSuccess, qc, stale]);
 
   const [creating, setCreating] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const prefetch = usePrefetch();
 
-  const open = (c: Contact) => {
-    lastOpened = c.id;
-    void navigate(`/contacts/${c.id}`, { viewTransition: true });
-  };
-
-  const nav = useRowNav({
-    count: rows.length,
+  const navigation = useDirectoryRows({
+    rows,
+    ready: list.isSuccess && !stale,
     listRef,
     searchRef,
-    onOpen: (i) => rows[i] && open(rows[i]),
     onNew: () => setCreating(true),
     onNearEnd: () => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage(),
   });
 
-  const filterKey = params.toString();
-  const { select, focusRow } = nav;
-  useEffect(() => select(0), [filterKey, select]);
-
-  // Declared after the reset above, so coming Back returns to the row that was opened.
-  useEffect(() => {
-    if (lastOpened == null || !list.data) return;
-    const i = list.data.pages.flatMap((p) => p.items ?? []).findIndex((r) => r.id === lastOpened);
-    lastOpened = null;
-    if (i < 0) return;
-    select(i);
-    focusRow(i);
-  }, [list.data, select, focusRow]);
-
-  const total = status.data?.contacts;
   const clear = () => setParams({}, { replace: true });
+  const view = useDirectoryView("Contacts");
+  const providers = useProviders();
+  const hasList = filtered || !empty;
+
+  const rowProps = (c: Contact, i: number) => ({
+    c,
+    ...navigation(c.id, i),
+    onPrefetch: () => prefetch.contact(c.id),
+  });
 
   return (
     <>
-      <PageHeader
-        title={
-          <>
-            Contacts
-            {total != null && total > 0 && <span className="ml-2 font-normal text-faint">{total.toLocaleString()}</span>}
-          </>
-        }
-      >
-        {(filtered || !empty) && <ShortcutsHelp shortcuts={listShortcuts("contact")} />}
-        <Button variant="primary" size="sm" onClick={() => setCreating(true)} aria-label="New contact" title="New contact (n)">
-          <Icon name="plus" className="size-3.5" />
-          <span className="hidden sm:inline">New contact</span>
-          <span className="ml-0.5 hidden md:contents">
-            <Kbd inverse>N</Kbd>
-          </span>
-        </Button>
-      </PageHeader>
+      <DirectoryHeader
+        title="Contacts"
+        loaded={rows.length}
+        total={status.data?.contacts}
+        filtered={filtered}
+        more={list.hasNextPage}
+        onNew={() => setCreating(true)}
+        shortcuts={hasList}
+      />
       <NewContactDialog open={creating} onClose={() => setCreating(false)} />
-
-      {(filtered || !empty) && <Toolbar filters={filters} setFilter={setFilter} searchRef={searchRef} filtered={filtered} wide={wide} onClear={clear} busy={stale} />}
+      {hasList && (
+        <Toolbar filters={filters} setFilter={setFilter} searchRef={searchRef} onClear={clear} busy={stale} view={view} providers={providers.data} />
+      )}
 
       <div ref={listRef} aria-busy={stale || list.isPending} className={cx("relative min-h-0 flex-1 overflow-auto transition-opacity", stale && "opacity-60")}>
         {list.isPending ? (
@@ -186,37 +180,41 @@ export function Contacts() {
             <ErrorNote error={list.error} />
           </div>
         ) : empty && !filtered ? (
-          <Onboarding />
+          <Onboarding onNew={() => setCreating(true)} />
         ) : empty ? (
           <div className="mx-auto max-w-md px-4 py-16">
             <EmptyState icon="search" title="No contacts match" action={<Button onClick={clear}>Clear filters</Button>}>
-              {filters.q ? `Nothing matches “${filters.q}” with these filters.` : "No one matches these filters."}
+              {filters.q ? `No results for “${filters.q}”. Try a different name, email or company.` : "Try changing a filter to see more people."}
             </EmptyState>
           </div>
-        ) : wide ? (
-          <table className="w-full table-fixed border-separate border-spacing-0 text-sm" aria-label="Contacts">
-            <thead className="sticky top-0 z-10 bg-header">
-              <tr className="text-left text-xs whitespace-nowrap text-muted [&>th]:border-b [&>th]:border-line">
-                <th scope="col" className="py-2 pr-3 pl-5 font-medium">Person</th>
-                <th scope="col" className="w-[24%] px-3 py-2 font-medium">Company</th>
-                <th scope="col" className="w-24 px-3 py-2 font-medium">Stage</th>
-                <th scope="col" className="w-36 px-3 py-2 font-medium xl:w-52">Tags</th>
-                <th scope="col" className="hidden w-28 px-3 py-2 font-medium xl:table-cell">Source</th>
-                <th scope="col" className="w-28 py-2 pr-5 pl-3 text-right font-medium">Signed up</th>
+        ) : !wide || view.view === "grid" ? (
+          <ul aria-label="Contacts" data-grid={wide || undefined} className={wide ? directoryGrid : "divide-y divide-line"}>
+            {rows.map((c, i) => (
+              <li key={c.id} className="min-w-0">
+                {wide ? <ContactCard {...rowProps(c, i)} /> : <ContactItem {...rowProps(c, i)} />}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <table className="directory" aria-label="Contacts">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" className="w-[21%]">Company</th>
+                <th scope="col" className="w-31 xl:w-[13%]">Stage</th>
+                <th scope="col" className="hidden w-[15%] min-[900px]:table-cell">Tags</th>
+                <th scope="col" className="hidden w-[14%] xl:table-cell">Source</th>
+                <th scope="col" className="w-34 xl:w-38" aria-sort="descending">
+                  <span className="inline-flex items-center gap-1">Signed up <Icon name="arrowDown" className="size-3.5" /></span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((c, i) => (
-                <ContactRow key={c.id} c={c} row={nav.rowProps(i)} onOpen={() => open(c)} onPrefetch={() => prefetch.contact(c.id)} />
+                <ContactRow key={c.id} {...rowProps(c, i)} providers={providers.data} />
               ))}
             </tbody>
           </table>
-        ) : (
-          <ul aria-label="Contacts" className="divide-y divide-line">
-            {rows.map((c, i) => (
-              <ContactItem key={c.id} c={c} row={nav.rowProps(i)} onOpen={() => (lastOpened = c.id)} onPrefetch={() => prefetch.contact(c.id)} />
-            ))}
-          </ul>
         )}
         {list.hasNextPage && (
           <div className="flex justify-center py-4">
@@ -251,184 +249,164 @@ function TagCell({ tags }: { tags: string[] }) {
   );
 }
 
-type RowProps = ReturnType<ReturnType<typeof useRowNav>["rowProps"]>;
+type ContactProps = DirectoryRow & { c: Contact; onPrefetch: () => void };
 
-function ContactRow({ c, row, onOpen, onPrefetch }: { c: Contact; row: RowProps; onOpen: () => void; onPrefetch: () => void }) {
+function ContactRow({ c, link, row, onOpen, onPrefetch, providers }: ContactProps & { providers?: ProviderStatus[] }) {
   const label = contactLabel(c);
+  const company = c.company && companyLabel(c.company);
+  const sources = c.providers?.map((id) => providers?.find((p) => p.name === id)?.title ?? id).join(", ") || "Manual";
   return (
     <tr
       {...row}
       onFocus={() => (row.onFocus(), onPrefetch())}
       onMouseEnter={onPrefetch}
       onClick={onOpen}
-      className="group/row h-12 scroll-mt-9 transition-colors outline-none hover:bg-subtle focus-visible:bg-subtle [&>td]:border-b [&>td]:border-line"
     >
-      <td className="py-1.5 pr-3 pl-5 group-focus-visible/row:shadow-[inset_2px_0_0_var(--fg)]">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Avatar src={c.avatar_url} label={label} size={28} />
+      <td>
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar src={c.avatar_url} label={label} size={36} />
           <div className="min-w-0">
-            <Link to={`/contacts/${c.id}`} viewTransition onClick={(e) => e.stopPropagation()} className="block truncate font-medium hover:underline" tabIndex={-1} title={label}>
+            <Link {...link} className="block truncate font-medium hover:underline" tabIndex={-1} title={label}>
               {label}
             </Link>
-            {c.name && (
-              <div className="truncate text-xs text-muted" title={c.email}>
-                {c.email}
-              </div>
-            )}
+            {c.name && <div className="mt-0.5 truncate text-ui text-muted" title={c.email}>{c.email}</div>}
           </div>
         </div>
       </td>
-      <td className="truncate px-3 text-muted">{c.company ? companyLabel(c.company) : <span className="text-faint">—</span>}</td>
-      <td className="px-3">
-        <Badge className="min-w-0">
-          <span className="truncate">{c.stage}</span>
-        </Badge>
+      <td>
+        {c.company && (
+          <Link to={`/companies/${c.company.id}`} viewTransition onClick={(e) => e.stopPropagation()} className="block w-fit max-w-full truncate rounded-inner text-sm hover:underline" title={company ?? undefined} tabIndex={row.tabIndex}>
+            {company}
+          </Link>
+        )}
+        {c.title && <p className="mt-0.5 truncate text-ui text-muted" title={c.title}>{c.title}</p>}
+        {!company && !c.title && <span className="text-faint">—</span>}
       </td>
-      <td className="px-3">
-        <TagCell tags={c.tags ?? []} />
+      <td><StageBadge name={c.stage} /></td>
+      <td className="hidden min-[900px]:table-cell"><TagCell tags={c.tags ?? []} /></td>
+      <td className="hidden text-ui text-muted xl:table-cell">
+        <span className="flex items-center gap-2" title={sources}>
+          <ProviderMark name={c.providers?.[0] ?? ""} className="size-3.5" />
+          <span className="truncate">{sources}</span>
+        </span>
       </td>
-      <td className="hidden truncate px-3 text-xs text-muted xl:table-cell">{(c.providers ?? []).join(", ") || <span className="text-faint">manual</span>}</td>
-      <td className="py-1.5 pr-5 pl-3 text-right text-xs whitespace-nowrap text-muted">
-        <RelativeTime iso={c.first_seen_at} />
-      </td>
+      <td className="text-ui whitespace-nowrap text-muted"><RelativeTime iso={c.first_seen_at} /></td>
     </tr>
   );
 }
 
-function ContactItem({ c, row, onOpen, onPrefetch }: { c: Contact; row: RowProps; onOpen: () => void; onPrefetch: () => void }) {
+function ContactItem({ c, link, row, onPrefetch }: ContactProps) {
   const label = contactLabel(c);
   return (
-    <li>
-      <Link
-        to={`/contacts/${c.id}`}
-        viewTransition
-        {...row}
-        onFocus={() => (row.onFocus(), onPrefetch())}
-        onPointerDown={onPrefetch}
-        onClick={onOpen}
-        className="flex items-center gap-3 px-4 py-2.5 transition-colors outline-none focus-visible:bg-subtle active:bg-subtle"
-      >
-        <Avatar src={c.avatar_url} label={label} size={32} />
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-medium">{label}</div>
-          {c.name && <div className="truncate text-xs text-muted">{c.email}</div>}
-          {c.company && <div className="truncate text-xs text-faint">{companyLabel(c.company)}</div>}
-        </div>
-        <Badge className="max-w-[40%]">
-          <span className="truncate">{c.stage}</span>
-        </Badge>
-      </Link>
-    </li>
+    <Link
+      {...link} {...row}
+      onFocus={() => (row.onFocus(), onPrefetch())}
+      onPointerDown={onPrefetch}
+      className={mobileRow}
+    >
+      <Avatar src={c.avatar_url} label={label} size={40} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-base font-medium">{label}</div>
+        {c.name && <div className="truncate text-ui text-muted">{c.email}</div>}
+        {c.company && <div className="truncate text-ui text-faint">{companyLabel(c.company)}</div>}
+      </div>
+      <StageBadge name={c.stage} className="max-w-[36%]" />
+    </Link>
   );
 }
 
-function Toolbar({
-  filters,
-  setFilter,
-  searchRef,
-  filtered,
-  wide,
-  onClear,
-  busy,
-}: {
+function ContactCard({ c, link, row, onPrefetch }: ContactProps) {
+  const label = contactLabel(c);
+  const role = [c.title, c.company && companyLabel(c.company)].filter(Boolean).join(" · ");
+  return (
+    <Link
+      {...link} {...row}
+      onFocus={() => (row.onFocus(), onPrefetch())}
+      onMouseEnter={onPrefetch}
+      className={directoryCard}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <Avatar src={c.avatar_url} label={label} size={48} />
+        <StageBadge name={c.stage} />
+      </div>
+      <strong className="mt-3 truncate text-base font-semibold" title={label}>{label}</strong>
+      <p className="truncate text-ui text-muted" title={role}>{role || c.location || <RelativeTime iso={c.first_seen_at} />}</p>
+      <div className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-ui text-muted">
+        {c.name ? <><Icon name="mail" className="size-3.5 text-faint" /><span className="truncate" title={c.email}>{c.email}</span></> : <><Icon name="clock" className="size-3.5 text-faint" />Last seen <RelativeTime iso={c.last_seen_at} /></>}
+      </div>
+    </Link>
+  );
+}
+
+function Toolbar({ filters, setFilter, searchRef, onClear, busy, view, providers }: {
   filters: Filters;
   setFilter: (p: Partial<Record<keyof Filters, string>>) => void;
   searchRef: RefObject<HTMLInputElement | null>;
-  filtered: boolean;
-  wide: boolean;
   onClear: () => void;
   busy: boolean;
+  view: ReturnType<typeof useDirectoryView>;
+  providers?: ProviderStatus[];
 }) {
   const stages = useStages();
   const tags = useTags();
-  const providers = useProviders();
   const active = activeFilters(filters);
-  // On a phone the filters fold away behind one button, open from the start if any is set.
-  const [showFilters, setShowFilters] = useState(active > 0);
-
-  // The input is local so typing stays instant; the URL (and the fetch) follows after a pause.
-  const [q, setQ] = useState(filters.q);
-  useEffect(() => setQ(filters.q), [filters.q]);
+  const [expanded, setExpanded] = useState(active > 0);
   useEffect(() => {
-    if (q === filters.q) return;
-    const t = window.setTimeout(() => setFilter({ q }), 200);
-    return () => window.clearTimeout(t);
-  });
+    if (active) setExpanded(true);
+  }, [filters.stage, filters.tag, active]);
 
-  const select = cx(selectClass, "w-full md:w-auto md:min-w-0 md:max-w-40 md:flex-1");
-
+  const select = cx(selectClass, "w-full text-ui max-md:h-10 max-md:pl-2 max-md:pr-5");
   return (
-    <div className="relative flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2.5 md:px-5">
-      <ProgressBar active={busy} />
-      <div className="relative min-w-0 flex-1 md:max-w-64 md:min-w-44 md:flex-[1.5]">
-        <Icon name="search" className="pointer-events-none absolute top-2 left-2.5 size-4 text-faint" />
-        <input
-          ref={searchRef}
-          type="search"
-          aria-label="Search contacts"
-          placeholder="Search contacts"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          className={cx(inputClass, "peer pl-8 lg:pr-8")}
-        />
-          <SearchKbd />
-      </div>
-      {!wide && (
-        <Button onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters} aria-controls="contact-filters">
-          <Icon name="filter" className="size-3.5" />
-          Filters
-          {active > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-2xs text-primary-fg">{active}</span>}
-        </Button>
-      )}
-      {(wide || showFilters) && (
-        <div id="contact-filters" className="grid w-full grid-cols-2 gap-2 md:contents">
+    <DirectoryToolbar
+      directory="Contacts" searchRef={searchRef} query={filters.q} onSearch={(q) => setFilter({ q })} busy={busy} view={view}
+      filters={expanded && (
+        <div id="contact-filters" className="mt-3 grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto rounded-surface border border-line bg-header p-3 md:grid-cols-4">
           <select aria-label="Stage" className={select} value={filters.stage} onChange={(e) => setFilter({ stage: e.target.value })}>
             <option value="">All stages</option>
-            {stages.data?.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
+            {filters.stage && !stages.data?.includes(filters.stage) && <option value={filters.stage}>{stageLabel(filters.stage)}</option>}
+            {stages.data?.map((s) => <option key={s} value={s}>{stageLabel(s, stages.data)}</option>)}
           </select>
           <select aria-label="Tag" className={select} value={filters.tag} onChange={(e) => setFilter({ tag: e.target.value })}>
             <option value="">All tags</option>
-            {tags.data?.map(({ tag, count }) => (
-              <option key={tag} value={tag}>
-                {tag} ({count})
-              </option>
-            ))}
+            {filters.tag && !tags.data?.some((t) => t.tag === filters.tag) && <option value={filters.tag}>{filters.tag}</option>}
+            {tags.data?.map(({ tag, count }) => <option key={tag} value={tag}>{tag} ({count})</option>)}
           </select>
           <select aria-label="Source" className={select} value={filters.provider} onChange={(e) => setFilter({ provider: e.target.value })}>
             <option value="">All sources</option>
-            {providers.data?.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.title}
-              </option>
-            ))}
+            {filters.provider && !providers?.some((p) => p.name === filters.provider) && <option value={filters.provider}>{filters.provider}</option>}
+            {providers?.map((p) => <option key={p.name} value={p.name}>{p.title}</option>)}
           </select>
           <select aria-label="Signed up" className={select} value={filters.signed} onChange={(e) => setFilter({ signed: e.target.value, after: "", before: "" })}>
-            {Object.entries(ranges).map(([k, r]) => (
-              <option key={k} value={k}>
-                {r.label}
-              </option>
-            ))}
+            {Object.entries(ranges).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}
           </select>
           {filters.signed === "custom" && (
-            <span className="col-span-2 flex items-center gap-1.5 text-xs text-muted">
-              <input type="date" aria-label="Signed up on or after" className={cx(inputClass, "md:w-36")} value={filters.after} onChange={(e) => setFilter({ after: e.target.value })} />
-              to
-              <input type="date" aria-label="Signed up on or before" className={cx(inputClass, "md:w-36")} value={filters.before} onChange={(e) => setFilter({ before: e.target.value })} />
-            </span>
+            <div className="col-span-2 grid min-w-0 gap-2 text-ui text-muted min-[480px]:grid-cols-2 md:col-span-3 xl:col-span-2">
+              <label className="flex items-center gap-2">
+                <span className="w-9">From</span>
+                <input type="date" aria-label="From date" className={cx(inputClass, "px-2")} value={filters.after} onChange={(e) => setFilter({ after: e.target.value })} />
+              </label>
+              <label className="flex items-center gap-2">
+                <span className="w-9">To</span>
+                <input type="date" aria-label="To date" className={cx(inputClass, "px-2")} value={filters.before} onChange={(e) => setFilter({ before: e.target.value })} />
+              </label>
+            </div>
           )}
           {filters.company != null && <CompanyChip id={filters.company} onRemove={() => setFilter({ company: "" })} />}
         </div>
       )}
-      {filtered && (
-        <Button variant="ghost" size="sm" onClick={onClear}>
-          Clear
+    >
+      <Button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls={expanded ? "contact-filters" : undefined} className="px-3 text-ui max-md:h-10">
+        <Icon name="filter" />
+        Filters
+        {active > 0 && <span className="grid size-[18px] place-items-center rounded-full bg-primary text-2xs text-primary-fg">{active}</span>}
+      </Button>
+      {isFiltered(filters) && (
+        <Button variant="ghost" size="sm" aria-label="Clear filters" title="Clear filters" className="max-md:w-8 max-md:px-0" onClick={() => { onClear(); setExpanded(false); }}>
+          <Icon name="x" className="size-3.5" />
+          <span className="hidden md:inline">Clear</span>
         </Button>
       )}
-    </div>
+    </DirectoryToolbar>
   );
 }
 

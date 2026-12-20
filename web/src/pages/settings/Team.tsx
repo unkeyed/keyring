@@ -4,7 +4,7 @@ import { useReauthMutation } from "./Reauth";
 import { useNavigate } from "react-router";
 import { api, inviteURL, type Email } from "../../api";
 import { keys, useAuthOptions, useMe } from "../../queries";
-import { Avatar, Badge, Button, Card, ConfirmButton, CopyField, ErrorNote, inputClass, PageSpinner, RelativeTime } from "../../ui";
+import { Avatar, Badge, Button, Card, ConfirmButton, CopyField, ErrorNote, Icon, inputClass, PageSpinner, RelativeTime } from "../../ui";
 import { SettingsHeader, SettingsSubhead } from "./Settings";
 
 /** An invite made on this page. The API cannot list invites, so only these are shown. */
@@ -17,7 +17,7 @@ export function Team() {
   const [sent, setSent] = useState<SentInvite[]>([]);
   return (
     <>
-      <SettingsHeader title="Team">Everyone on the team can sign in, and see and edit every contact. Invite a teammate with a one-time link.</SettingsHeader>
+      <SettingsHeader title="Team">Everyone on your team can view and edit all contacts.</SettingsHeader>
       <Members />
 
       <SettingsSubhead className="mt-10">Invite a teammate</SettingsSubhead>
@@ -68,9 +68,9 @@ function Members() {
       <Card>
         <ul aria-label="Team members" className="divide-y divide-line">
           {users.data.map((u) => (
-            <li key={u.id} className="flex items-center gap-3 px-4 py-3">
+            <li key={u.id} className="flex flex-wrap items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4">
               <Avatar label={u.name || u.email} size={32} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-[1_1_8rem]">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="min-w-0 truncate font-medium" title={u.name || u.email}>
                     {u.name || u.email}
@@ -90,6 +90,7 @@ function Members() {
                 label={`Remove ${u.name || u.email}`}
                 confirmLabel={me.data?.id === String(u.id) ? "Remove you and sign out?" : "Remove?"}
                 onConfirm={() => remove.mutate(u.id)}
+                className="ml-auto"
                 disabled={remove.isPending}
               >
                 Remove
@@ -132,12 +133,19 @@ function SignInMethods() {
           {password_login ? <Badge tone="success">On, with a second step</Badge> : <Badge>Off</Badge>}
         </li>
       </ul>
-      <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-muted">
-        Providers are set by env vars on the server: <code className="font-mono">GOOGLE_CLIENT_ID</code> and <code className="font-mono">GOOGLE_CLIENT_SECRET</code>,{" "}
-        <code className="font-mono">GITHUB_CLIENT_ID</code> and <code className="font-mono">GITHUB_CLIENT_SECRET</code>, or <code className="font-mono">OIDC_ISSUER</code>,{" "}
-        <code className="font-mono">OIDC_CLIENT_ID</code>, <code className="font-mono">OIDC_CLIENT_SECRET</code> and <code className="font-mono">OIDC_NAME</code>. Set{" "}
-        <code className="font-mono">PASSWORD_LOGIN</code> to allow passwords. Restart Keyring after a change.
-      </p>
+      <details className="group rounded-b-surface border-t border-line bg-header px-4 py-3 text-ui text-muted">
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-medium hover:text-fg">
+          <Icon name="right" className="size-3.5 transition-transform group-open:rotate-90" />
+          Configure sign-in methods
+        </summary>
+        <p className="mt-3">Set these environment variables on the server and restart Keyring.</p>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-xs leading-relaxed [&>dd]:font-mono [&>dt]:font-medium [&>dt]:text-fg">
+          <dt>Google</dt><dd>GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET</dd>
+          <dt>GitHub</dt><dd>GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET</dd>
+          <dt>OIDC</dt><dd>OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, OIDC_NAME</dd>
+          <dt>Password</dt><dd>PASSWORD_LOGIN</dd>
+        </dl>
+      </details>
     </Card>
   );
 }
@@ -163,6 +171,7 @@ function Invite({ onSent }: { onSent: (i: SentInvite) => void }) {
           Create invite link
         </Button>
       </form>
+      <p className="text-xs text-muted">Invite links work once and expire after 7 days.</p>
       <ErrorNote error={invite.error} />
     </div>
   );

@@ -40,11 +40,11 @@ export function LinkList({ links }: { links: Record<string, string | undefined> 
     <ul className="-mx-1.5">
       {rows.map(([kind, url]) => (
         <li key={kind}>
-          <a href={url} target="_blank" rel="noopener noreferrer" title={url} className="group flex h-7 items-center gap-2 rounded-control px-1.5 text-sm transition-colors hover:bg-subtle">
+          <a href={url} target="_blank" rel="noopener noreferrer" title={url} className="group flex h-8 items-center gap-2 rounded-control px-1.5 text-sm transition-colors hover:bg-subtle pointer-coarse:h-11">
             <Icon name={kinds[kind]?.icon ?? "link"} className="size-3.5 text-muted" />
-            <span className="shrink-0">{kinds[kind]?.label ?? kind}</span>
+            <span className="max-w-[45%] shrink-0 truncate">{kinds[kind]?.label ?? kind}</span>
             <span className="min-w-0 flex-1 truncate text-xs text-faint">{shortURL(url)}</span>
-            <Icon name="external" className="size-3 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
+            <Icon name="external" className="size-3 text-faint transition-opacity group-focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100" />
           </a>
         </li>
       ))}

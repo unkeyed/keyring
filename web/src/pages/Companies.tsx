@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api, type Company, type Status } from "../api";
-import { companyLabel, countryName } from "../format";
+import { companyLabel, countryName, plural } from "../format";
 import { keys, usePrefetch, useStages, useStatus } from "../queries";
 import { NewCompanyDialog } from "../components/CreateDialogs";
-import { useRowNav } from "../components/RowNav";
-import { Badge, Button, CompanyLogo, cx, EmptyState, EnrichmentBadge, ErrorNote, Icon, inputClass, Kbd, ListSkeleton, listShortcuts, PageHeader, ProgressBar, SearchKbd, selectClass, ShortcutsHelp, useWide } from "../ui";
+import { DirectoryHeader, DirectoryToolbar, directoryCard, directoryGrid, mobileRow, useDirectoryRows, useDirectoryView, type DirectoryRow } from "../components/Directory";
+import { StageBadge, stageLabel } from "../components/Stage";
+import { Button, CompanyLogo, cx, EmptyState, EnrichmentBadge, ErrorNote, Icon, ListSkeleton, selectClass, useWide } from "../ui";
 
 export function Companies() {
   const [params, setParams] = useSearchParams();
@@ -18,20 +19,12 @@ export function Companies() {
     const v = { q, stage, ...next };
     setParams(Object.fromEntries(Object.entries(v).filter(([, x]) => x)), { replace: true });
   };
-  const [draft, setDraft] = useState(q);
   const [creating, setCreating] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const prefetch = usePrefetch();
   const status = useStatus();
   const wide = useWide();
-
-  useEffect(() => {
-    if (draft === q) return;
-    const t = window.setTimeout(() => setQuery({ q: draft }), 200);
-    return () => window.clearTimeout(t);
-  });
 
   const list = useInfiniteQuery({
     queryKey: [...keys.companies, q, stage],
@@ -41,66 +34,50 @@ export function Companies() {
     placeholderData: (prev) => prev,
   });
   const rows = list.data?.pages.flatMap((p) => p.items ?? []) ?? [];
-  const total = status.data?.companies;
   const stale = list.isPlaceholderData;
-  const open = (c: Company) => void navigate(`/companies/${c.id}`, { viewTransition: true });
-
-  const nav = useRowNav({
-    count: rows.length,
+  const navigation = useDirectoryRows({
+    rows,
+    ready: list.isSuccess && !stale,
     listRef,
     searchRef,
-    onOpen: (i) => rows[i] && open(rows[i]),
     onNew: () => setCreating(true),
     onNearEnd: () => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage(),
   });
-  const { select } = nav;
-  useEffect(() => select(0), [q, stage, select]);
+
+  const filtered = !!(q || stage);
+  const clear = () => setQuery({ q: "", stage: "" });
+  const view = useDirectoryView("Companies");
+  const itemProps = (c: Company, i: number) => ({
+    c,
+    ...navigation(c.id, i),
+    onPrefetch: () => prefetch.company(c.id),
+  });
 
   return (
     <>
-      <PageHeader
-        title={
-          <>
-            Companies
-            {total != null && total > 0 && <span className="ml-2 font-normal text-faint">{total.toLocaleString()}</span>}
-          </>
-        }
-      >
-        {rows.length > 0 && <ShortcutsHelp shortcuts={listShortcuts("company")} />}
-        <Button variant="primary" size="sm" onClick={() => setCreating(true)} aria-label="New company" title="New company (n)">
-          <Icon name="plus" className="size-3.5" />
-          <span className="hidden sm:inline">New company</span>
-          <span className="ml-0.5 hidden md:contents">
-            <Kbd inverse>N</Kbd>
-          </span>
-        </Button>
-      </PageHeader>
+      <DirectoryHeader
+        title="Companies"
+        loaded={rows.length}
+        total={status.data?.companies}
+        filtered={filtered}
+        more={list.hasNextPage}
+        onNew={() => setCreating(true)}
+        shortcuts={filtered || rows.length > 0}
+      />
       <NewCompanyDialog open={creating} onClose={() => setCreating(false)} />
-      <div className="relative flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5 md:px-5">
-        <ProgressBar active={stale} />
-        <div className="relative w-full md:w-64">
-          <Icon name="search" className="pointer-events-none absolute top-2 left-2.5 size-4 text-faint" />
-          <input
-            ref={searchRef}
-            type="search"
-            aria-label="Search companies"
-            placeholder="Search name or domain"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            className={cx(inputClass, "peer pl-8 lg:pr-8")}
-          />
-          <SearchKbd />
-        </div>
-        <select aria-label="Stage" className={cx(selectClass, "max-md:max-w-36")} value={stage} onChange={(e) => setQuery({ stage: e.target.value })}>
+      <DirectoryToolbar directory="Companies" searchRef={searchRef} query={q} onSearch={(q) => setQuery({ q })} view={view} busy={stale}>
+        <select aria-label="Stage" className={cx(selectClass, "max-w-32 text-ui max-md:h-10 md:max-w-48")} value={stage} onChange={(e) => setQuery({ stage: e.target.value })}>
           <option value="">All stages</option>
-          {stage && !stages.data?.includes(stage) && <option value={stage}>{stage}</option>}
-          {stages.data?.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
+          {stage && !stages.data?.includes(stage) && <option value={stage}>{stageLabel(stage)}</option>}
+          {stages.data?.map((s) => <option key={s} value={s}>{stageLabel(s, stages.data)}</option>)}
         </select>
-      </div>
+        {filtered && (
+          <Button variant="ghost" size="sm" aria-label="Clear filters" title="Clear filters" className="max-md:w-8 max-md:px-0" onClick={clear}>
+            <Icon name="x" className="size-3.5" />
+            <span className="hidden md:inline">Clear</span>
+          </Button>
+        )}
+      </DirectoryToolbar>
       <div ref={listRef} aria-busy={stale || list.isPending} className={cx("relative min-h-0 flex-1 overflow-auto transition-opacity", stale && "opacity-60")}>
         {list.isPending ? (
           <ListSkeleton square />
@@ -110,34 +87,40 @@ export function Companies() {
           </div>
         ) : rows.length === 0 ? (
           <div className="mx-auto max-w-md px-4 py-16">
-            <EmptyState icon={q || stage ? "search" : "building"} title={q || stage ? "No companies match" : "No companies yet"}>
-              {stage ? `No company${q ? " matching that search" : ""} is in ${stage}. Set a company's stage from its page.` : q ? "Try a domain like acme.com." : "Companies appear when someone signs up with a work email, or when you add one with New company. Gmail and other free-mail addresses don't create one."}
+            <EmptyState
+              icon={filtered ? "search" : "building"}
+              title={filtered ? "No companies match" : "No companies yet"}
+              action={filtered ? <Button onClick={clear}>Clear filters</Button> : <Button onClick={() => setCreating(true)}><Icon name="plus" />Add a company</Button>}
+            >
+              {filtered ? "Try another name, domain or stage." : "When someone signs up with a work email, their company appears here. You can also add one by domain."}
             </EmptyState>
           </div>
-        ) : wide ? (
-          <table className="w-full table-fixed border-separate border-spacing-0 text-sm" aria-label="Companies">
-            <thead className="sticky top-0 z-10 bg-header">
-              <tr className="text-left text-xs whitespace-nowrap text-muted [&>th]:border-b [&>th]:border-line">
-                <th scope="col" className="py-2 pr-3 pl-5 font-medium">Company</th>
-                <th scope="col" className="w-[22%] px-3 py-2 font-medium">Industry</th>
-                <th scope="col" className="hidden w-28 px-3 py-2 font-medium lg:table-cell">Employees</th>
-                <th scope="col" className="w-36 px-3 py-2 font-medium">Country</th>
-                <th scope="col" className="w-28 px-3 py-2 font-medium">Stage</th>
-                <th scope="col" className="w-24 py-2 pr-5 pl-3 text-right font-medium">Contacts</th>
+        ) : !wide || view.view === "grid" ? (
+          <ul aria-label="Companies" data-grid={wide || undefined} className={wide ? directoryGrid : "divide-y divide-line"}>
+            {rows.map((c, i) => (
+              <li key={c.id} className="min-w-0">
+                <CompanyItem {...itemProps(c, i)} grid={wide} status={status.data} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <table className="directory" aria-label="Companies">
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col" className="w-[20%]">Industry</th>
+                <th scope="col" className="hidden w-[13%] min-[1152px]:table-cell">Employees</th>
+                <th scope="col" className="w-[17%]">Country</th>
+                <th scope="col" className="w-32 xl:w-[15%]">Stage</th>
+                <th scope="col" className="w-26">Contacts</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((c, i) => (
-                <CompanyRow key={c.id} c={c} status={status.data} row={nav.rowProps(i)} onOpen={() => open(c)} onPrefetch={() => prefetch.company(c.id)} />
+                <CompanyRow key={c.id} {...itemProps(c, i)} status={status.data} />
               ))}
             </tbody>
           </table>
-        ) : (
-          <ul aria-label="Companies" className="divide-y divide-line">
-            {rows.map((c, i) => (
-              <CompanyItem key={c.id} c={c} row={nav.rowProps(i)} onPrefetch={() => prefetch.company(c.id)} />
-            ))}
-          </ul>
         )}
         {list.hasNextPage && (
           <div className="flex justify-center py-4">
@@ -152,10 +135,9 @@ export function Companies() {
 }
 
 const dash = <span className="text-faint">—</span>;
+type CompanyProps = DirectoryRow & { c: Company; status: Status | undefined; onPrefetch: () => void };
 
-type RowProps = ReturnType<ReturnType<typeof useRowNav>["rowProps"]>;
-
-function CompanyRow({ c, status, row, onOpen, onPrefetch }: { c: Company; status: Status | undefined; row: RowProps; onOpen: () => void; onPrefetch: () => void }) {
+function CompanyRow({ c, link, status, row, onOpen, onPrefetch }: CompanyProps) {
   const label = companyLabel(c);
   return (
     <tr
@@ -163,61 +145,57 @@ function CompanyRow({ c, status, row, onOpen, onPrefetch }: { c: Company; status
       onFocus={() => (row.onFocus(), onPrefetch())}
       onMouseEnter={onPrefetch}
       onClick={onOpen}
-      className="group/row h-12 scroll-mt-9 transition-colors outline-none hover:bg-subtle focus-visible:bg-subtle [&>td]:border-b [&>td]:border-line"
     >
-      <td className="py-1.5 pr-3 pl-5 group-focus-visible/row:shadow-[inset_2px_0_0_var(--fg)]">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CompanyLogo company={c} size={28} />
+      <td>
+        <div className="flex min-w-0 items-center gap-3">
+          <CompanyLogo company={c} size={36} />
           <div className="min-w-0 flex-1">
-            <Link to={`/companies/${c.id}`} viewTransition onClick={(e) => e.stopPropagation()} className="block truncate font-medium hover:underline" tabIndex={-1} title={label}>
+            <Link {...link} className="block truncate font-medium hover:underline" tabIndex={-1} title={label}>
               {label}
             </Link>
-            {c.name && <div className="truncate text-xs text-muted">{c.domain}</div>}
+            {c.name && <div className="mt-0.5 truncate text-ui text-muted" title={c.domain}>{c.domain}</div>}
           </div>
-          <EnrichmentBadge state={c.enrichment} status={status} />
+          <EnrichmentBadge state={c.enrichment} status={status} compact />
         </div>
       </td>
-      <td className="truncate px-3 text-muted">{c.industry || dash}</td>
-      <td className="hidden truncate px-3 text-muted lg:table-cell">{c.employee_range || dash}</td>
-      <td className="truncate px-3 text-muted">{c.country ? countryName(c.country) : dash}</td>
-      <td className="px-3">
-        {c.stage ? (
-          <Badge className="min-w-0">
-            <span className="truncate">{c.stage}</span>
-          </Badge>
-        ) : (
-          dash
-        )}
-      </td>
-      <td className="py-1.5 pr-5 pl-3 text-right tabular-nums">{c.contact_count.toLocaleString()}</td>
+      <td className="truncate text-muted" title={c.industry}>{c.industry || dash}</td>
+      <td className="hidden truncate text-ui text-muted min-[1152px]:table-cell">{c.employee_range || dash}</td>
+      <td className="truncate text-ui text-muted">{c.country ? countryName(c.country) : dash}</td>
+      <td>{c.stage ? <StageBadge name={c.stage} /> : dash}</td>
+      <td className="tabular-nums">{c.contact_count.toLocaleString()}</td>
     </tr>
   );
 }
 
-function CompanyItem({ c, row, onPrefetch }: { c: Company; row: RowProps; onPrefetch: () => void }) {
+function CompanyItem({ c, link, row, onPrefetch, grid, status }: CompanyProps & { grid: boolean }) {
   const label = companyLabel(c);
   const facts = [c.industry, c.country && countryName(c.country)].filter(Boolean).join(" · ");
+  const count = plural(c.contact_count, "contact");
   return (
-    <li>
-      <Link
-        to={`/companies/${c.id}`}
-        viewTransition
-        {...row}
-        onFocus={() => (row.onFocus(), onPrefetch())}
-        onPointerDown={onPrefetch}
-        className="flex items-center gap-3 px-4 py-2.5 transition-colors outline-none focus-visible:bg-subtle active:bg-subtle"
-      >
-        <CompanyLogo company={c} size={32} />
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-medium">{label}</div>
-          {c.name && <div className="truncate text-xs text-muted">{c.domain}</div>}
-          {facts && <div className="truncate text-xs text-faint">{facts}</div>}
-        </div>
-        <span className="flex shrink-0 items-center gap-1 text-xs text-muted tabular-nums" title={`${c.contact_count} contacts`}>
+    <Link
+      {...link} {...row}
+      onFocus={() => (row.onFocus(), onPrefetch())}
+      onPointerDown={onPrefetch}
+      onMouseEnter={grid ? onPrefetch : undefined}
+      className={grid ? directoryCard : mobileRow}
+    >
+      <div className={grid ? "flex items-start justify-between gap-2" : "contents"}>
+        <CompanyLogo company={c} size={grid ? 44 : 40} />
+        {grid && c.stage && <StageBadge name={c.stage} />}
+      </div>
+      <div className={cx("min-w-0 flex-1", grid && "mt-3")}>
+        <div className="truncate text-base font-semibold" title={label}>{label}</div>
+        {c.name && <div className="truncate text-ui text-muted">{c.domain}</div>}
+        {facts && <div className="truncate text-ui text-faint" title={facts}>{facts}</div>}
+      </div>
+      <div className={cx("flex items-center justify-between gap-2", grid ? "mt-4 flex-wrap border-t border-line pt-3" : "max-w-[36%] flex-col items-end")}>
+        {!grid && c.stage && <StageBadge name={c.stage} />}
+        <span className="flex shrink-0 items-center gap-1.5 text-ui text-muted tabular-nums" title={count}>
           <Icon name="users" className="size-3.5 text-faint" />
-          {c.contact_count.toLocaleString()}
+          {grid ? count : c.contact_count.toLocaleString()}
         </span>
-      </Link>
-    </li>
+        {grid && <EnrichmentBadge state={c.enrichment} status={status} />}
+      </div>
+    </Link>
   );
 }

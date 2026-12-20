@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type Stage } from "../../api";
 import { keys, useStages } from "../../queries";
+import { StageIcon } from "../../components/Stage";
 import { Button, Card, ErrorNote, Icon, inputClass, Spinner } from "../../ui";
 import { SettingsHeader } from "./Settings";
 
@@ -40,6 +41,9 @@ function Editor({ initial }: { initial: Stage[] }) {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.contacts });
+      void qc.invalidateQueries({ queryKey: keys.companies });
+      void qc.invalidateQueries({ queryKey: ["contact"] });
+      void qc.invalidateQueries({ queryKey: ["company"] });
       return qc.invalidateQueries({ queryKey: keys.stages });
     },
   });
@@ -59,13 +63,13 @@ function Editor({ initial }: { initial: Stage[] }) {
   return (
     <>
       <SettingsHeader title="Stages">
-        The pipeline every contact moves through, in order. Renaming a stage moves its contacts with it.
+        Set the order of your contact stages. Renaming a stage updates every contact in it.
       </SettingsHeader>
       <Card>
         <ol aria-label="Stages">
           {rows.map((r, i) => (
-            <li key={r.key} className="flex items-center gap-2 border-b border-line px-3 py-2 last:border-0">
-              <span className="w-5 shrink-0 text-right text-xs text-faint tabular-nums">{i + 1}</span>
+            <li key={r.key} className="flex items-center gap-1.5 border-b border-line px-3 py-3 last:border-0 max-[360px]:gap-0.5 sm:gap-3 sm:px-4">
+              <StageIcon name={r.name.trim()} />
               <div className="min-w-0 flex-1">
                 <input
                   aria-label={`Stage ${i + 1} name`}
@@ -87,15 +91,15 @@ function Editor({ initial }: { initial: Stage[] }) {
             </li>
           ))}
         </ol>
-        <form onSubmit={add} className="flex gap-2 border-t border-line px-3 py-2">
-          <span className="w-5 shrink-0" />
+        <form onSubmit={add} className="flex items-center gap-1.5 rounded-b-surface border-t border-line bg-header px-3 py-3 sm:gap-3 sm:px-4">
+          <Icon name="plus" className="size-4 text-muted" />
           <input aria-label="New stage" placeholder="Add a stage" value={draft} onChange={(e) => setDraft(e.target.value)} className={inputClass} />
           <Button type="submit" size="md" disabled={!draft.trim()}>
             Add
           </Button>
         </form>
       </Card>
-      <div className="mt-3 space-y-3">
+      <div className="mt-5 space-y-3">
         {duplicate && <p className="text-xs text-danger">“{duplicate}” is listed twice.</p>}
         <ErrorNote error={save.error} />
         <div className="flex gap-2">
@@ -108,7 +112,7 @@ function Editor({ initial }: { initial: Stage[] }) {
             </Button>
           )}
         </div>
-        <p className="text-xs text-faint">A stage that still has contacts can&apos;t be removed. Move them first, or rename the stage instead.</p>
+        <p className="text-ui text-muted">Move all contacts and companies out of a stage before removing it.</p>
       </div>
     </>
   );

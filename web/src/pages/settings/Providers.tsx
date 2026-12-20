@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useReauthMutation } from "./Reauth";
 import { api, type ProviderStatus } from "../../api";
 import { Markdown } from "../../components/Markdown";
+import { ProviderMark } from "../../components/ProviderMark";
 import { keys, useProviders } from "../../queries";
 import { Badge, Button, Card, ConfirmButton, CopyField, cx, ErrorNote, Icon, inputClass, labelClass, PageSpinner, RelativeTime } from "../../ui";
 import { SettingsHeader, SettingsSubhead } from "./Settings";
@@ -20,7 +21,7 @@ export function Providers() {
     ...(available.length > 0
       ? [
           <SettingsSubhead key="available" className={cx(connected.length > 0 && "pt-6")}>
-            {connected.length > 0 ? "Add another provider" : "Connect a provider"}
+            Available providers
           </SettingsSubhead>,
         ]
       : []),
@@ -29,12 +30,11 @@ export function Providers() {
   return (
     <>
       <SettingsHeader title="Providers">
-        Point your auth provider&apos;s webhook at Keyring and every sign-up becomes a contact. A connected provider shows its last delivery, so you can tell
-        right away whether the setup worked.
+        Connect your auth provider to turn new sign-ups into contacts. Check the last webhook delivery here to verify your setup.
       </SettingsHeader>
       {providers.isPending && <PageSpinner />}
       <ErrorNote error={providers.error} />
-      <div className="space-y-3">{items}</div>
+      <div className="space-y-2.5">{items}</div>
     </>
   );
 }
@@ -120,16 +120,21 @@ function ProviderCard({ p }: { p: ProviderStatus }) {
 
   return (
     <Card>
-      <div className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
-        <h3 className="text-sm font-semibold">{p.title}</h3>
-        {p.connected ? <Badge tone="success">Connected</Badge> : <span className="text-xs text-muted">Not connected</span>}
+      <div className="flex min-h-16 items-center gap-3 px-3.5 py-3 sm:min-h-18 sm:px-4">
+        <span className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-header sm:size-10">
+          <ProviderMark name={p.name} className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h4 className="text-sm font-semibold">{p.title}</h4>
+          {p.connected && <Badge tone="success">Connected</Badge>}
+        </div>
         <div className="ml-auto">
           {p.connected ? (
             <ConfirmButton label={`Disconnect ${p.title}`} confirmLabel="Disconnect?" onConfirm={() => disconnect.mutate()} disabled={disconnect.isPending}>
               Disconnect
             </ConfirmButton>
           ) : (
-            <Button size="sm" variant={open ? "ghost" : "secondary"} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+            <Button size="sm" variant={open ? "ghost" : "secondary"} aria-label={`${open ? "Close" : "Set up"} ${p.title}`} aria-expanded={expanded} aria-controls={expanded ? bodyId : undefined} onClick={() => setOpen(!open)}>
               {open ? "Close" : "Set up"}
               <Icon name="down" className={cx("size-3.5 transition-transform", open && "rotate-180")} />
             </Button>

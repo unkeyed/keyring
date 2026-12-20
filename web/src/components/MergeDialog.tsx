@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { api, type Contact } from "../api";
 import { companyLabel, contactLabel } from "../format";
 import { keys } from "../queries";
@@ -35,9 +35,12 @@ function Pick({ exclude, onPick }: { exclude: Contact; onPick: (c: Contact) => v
   const optionId = (c: Contact) => `merge-option-${c.id}`;
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || results.isPlaceholderData) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setActive(Math.max(0, Math.min(items.length - 1, at + (e.key === "ArrowDown" ? 1 : -1))));
+      const index = Math.max(0, Math.min(items.length - 1, at + (e.key === "ArrowDown" ? 1 : -1)));
+      setActive(index);
+      if (items[index]) document.getElementById(optionId(items[index]))?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter" && items[at]) {
       e.preventDefault();
       onPick(items[at]);
@@ -47,7 +50,7 @@ function Pick({ exclude, onPick }: { exclude: Contact; onPick: (c: Contact) => v
   return (
     <DialogBody>
       <div className="relative">
-        <Icon name="search" className="pointer-events-none absolute top-2 left-2.5 size-4 text-faint" />
+        <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
         <input
           autoFocus
           data-autofocus
@@ -64,27 +67,27 @@ function Pick({ exclude, onPick }: { exclude: Contact; onPick: (c: Contact) => v
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className={cx(inputClass, "pl-8")}
+          className={cx(inputClass, "pl-9")}
         />
       </div>
       <h3 className="mt-4 mb-1 px-2 text-xs font-medium text-muted">{query ? "Matches" : "Recent contacts"}</h3>
-      <ul id="merge-options" role="listbox" className="relative max-h-72 space-y-0.5 overflow-auto" aria-label={query ? "Matching contacts" : "Recent contacts"}>
+      <ul id="merge-options" role="listbox" aria-busy={results.isPlaceholderData} className="relative max-h-72 space-y-0.5 overflow-auto aria-busy:pointer-events-none aria-busy:opacity-60" aria-label={query ? "Matching contacts" : "Recent contacts"}>
         {items.map((c, i) => (
-          <li key={c.id} id={optionId(c)} role="option" aria-selected={i === at}>
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => onPick(c)}
-              onMouseMove={() => setActive(i)}
-              className={cx("flex w-full items-center gap-2.5 rounded-surface px-2 py-1.5 text-left transition-colors", i === at && "bg-subtle")}
-            >
-              <Avatar src={c.avatar_url} label={contactLabel(c)} size={24} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{contactLabel(c)}</span>
-                <span className="block truncate text-xs text-muted">{c.email}</span>
-              </span>
-              {c.company && <span className="max-w-[35%] truncate text-xs text-faint">{companyLabel(c.company)}</span>}
-            </button>
+          <li
+            key={c.id}
+            id={optionId(c)}
+            role="option"
+            aria-selected={i === at}
+            onClick={() => onPick(c)}
+            onMouseMove={() => setActive(i)}
+            className={cx("flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2 transition-colors", i === at && "bg-subtle")}
+          >
+            <Avatar src={c.avatar_url} label={contactLabel(c)} size={32} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{contactLabel(c)}</span>
+              {c.name && <span className="block truncate text-xs text-muted">{c.email}</span>}
+            </span>
+            {c.company && <span className="max-w-[35%] truncate text-xs text-muted">{companyLabel(c.company)}</span>}
           </li>
         ))}
       </ul>
@@ -94,7 +97,7 @@ function Pick({ exclude, onPick }: { exclude: Contact; onPick: (c: Contact) => v
         </div>
       )}
       {results.isSuccess && !results.isFetching && items.length === 0 && (
-        <p className="py-4 text-center text-sm text-faint">{query ? `No other contacts match “${query}”.` : "There are no other contacts yet."}</p>
+        <p className="py-4 text-center text-sm text-faint [overflow-wrap:anywhere]">{query ? `No other contacts match “${query}”.` : "There are no other contacts yet."}</p>
       )}
       <ErrorNote error={results.error} />
     </DialogBody>
@@ -107,6 +110,7 @@ function Confirm({ current, other, onBack, onDone }: { current: Contact; other: 
   const drop = keepCurrent ? other : current;
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const toast = useToast();
   const merge = useMutation({
     mutationFn: () => api.contacts.merge(keep.id, drop.id),
@@ -114,9 +118,13 @@ function Confirm({ current, other, onBack, onDone }: { current: Contact; other: 
       qc.removeQueries({ queryKey: keys.contact(drop.id) });
       void qc.invalidateQueries({ queryKey: keys.contact(kept.id) });
       void qc.invalidateQueries({ queryKey: keys.contacts });
+      void qc.invalidateQueries({ queryKey: keys.tags });
+      void qc.invalidateQueries({ queryKey: keys.status });
+      void qc.invalidateQueries({ queryKey: keys.companies });
+      void qc.invalidateQueries({ queryKey: ["company"] });
       onDone();
       toast(`Merged ${drop.email} into ${contactLabel(kept)}`);
-      if (kept.id !== current.id) void navigate(`/contacts/${kept.id}`, { replace: true });
+      if (kept.id !== current.id) void navigate(`/contacts/${kept.id}`, { replace: true, state });
     },
   });
 

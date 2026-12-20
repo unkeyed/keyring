@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useReauthMutation } from "./Reauth";
 import { api, type CreatedKey, type Key } from "../../api";
 import { keys } from "../../queries";
-import { Badge, Button, Card, ConfirmButton, CopyField, EmptyState, ErrorNote, Icon, inputClass, PageSpinner, RelativeTime, selectClass } from "../../ui";
+import { Badge, Button, Card, ConfirmButton, CopyField, cx, EmptyState, ErrorNote, Field, Icon, inputClass, PageSpinner, RelativeTime, selectClass } from "../../ui";
 import { SettingsHeader } from "./Settings";
 
 /** Lifetimes offered when creating a key, in days; 0 is until revoked. */
@@ -49,29 +50,30 @@ export function CreateKeyForm({
     if (name.trim()) create.mutate();
   };
   return (
-    <form onSubmit={submit} className="space-y-2">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input aria-label="Key name" placeholder="What will use it? Like Claude Code or a signup backend" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+    <form onSubmit={submit} className="space-y-4 rounded-surface border border-line bg-header p-4 sm:p-5">
+      <Field label="Key name">
+        <input placeholder="e.g. Signup backend" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+      </Field>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:[&>label]:flex-1">
+        {allowReadOnly && (
+          <Field label="Access">
+            <select className={cx(selectClass, "w-full")} value={readOnly ? "read" : "write"} onChange={(e) => setReadOnly(e.target.value === "read")}>
+              <option value="write">Read and edit</option>
+              <option value="read">Read only</option>
+            </select>
+          </Field>
+        )}
+        <Field label="Expiry">
+          <select className={cx(selectClass, "w-full")} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+            {lifetimes.map((l) => <option key={l.days} value={l.days}>{l.label}</option>)}
+          </select>
+        </Field>
         <Button type="submit" variant="primary" disabled={!name.trim() || create.isPending}>
           <Icon name="plus" className="size-3.5" />
-          Create key
+          {create.isPending ? "Creating…" : "Create key"}
         </Button>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {allowReadOnly && (
-          <select aria-label="Access" className={selectClass} value={readOnly ? "read" : "write"} onChange={(e) => setReadOnly(e.target.value === "read")}>
-            <option value="write">Read and edit</option>
-            <option value="read">Read only</option>
-          </select>
-        )}
-        <select aria-label="Expiry" className={selectClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
-          {lifetimes.map((l) => (
-            <option key={l.days} value={l.days}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {days === 0 && <p className="text-ui text-muted">This key will work until you revoke it. Set an expiry if you can rotate it regularly.</p>}
       <ErrorNote error={create.error} />
     </form>
   );
@@ -107,9 +109,8 @@ export function ApiKeys() {
   return (
     <>
       <SettingsHeader title="API keys">
-        Keys let agents and backends use the REST API. A key can read and edit contacts, or only read them, but it cannot manage keys, providers or
-        the team. Give each key an expiry unless something you cannot easily update depends on it. MCP clients sign in as a person instead, under
-        Agents &amp; MCP.
+        Give a service read or edit access to contacts through the REST API. Keys can’t manage providers, teammates or other keys.
+        To connect an MCP client, go to <Link to="/settings/agents" className="font-medium text-fg underline underline-offset-2">Agents &amp; MCP</Link>.
       </SettingsHeader>
       <div className="space-y-3">
         <CreateKeyForm onCreated={setCreated} />
@@ -121,7 +122,7 @@ export function ApiKeys() {
           <PageSpinner />
         ) : list.data?.length === 0 ? (
           <EmptyState icon="key" title="No keys yet">
-            Create one above for each agent or backend, so you can revoke them one at a time.
+            Create a separate key for each service so you can revoke access individually.
           </EmptyState>
         ) : (
           <Card>

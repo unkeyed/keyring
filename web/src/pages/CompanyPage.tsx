@@ -7,11 +7,12 @@ import { keys, useCompany, usePrefetch, useStages, useStatus } from "../queries"
 import { DeleteDialog } from "../components/DeleteDialog";
 import { EditableField } from "../components/EditableField";
 import { LinkList, shortURL } from "../components/Links";
-import { RecordLayout, RecordSkeleton, SectionTitle } from "../components/RecordLayout";
+import { RecordLayout, RecordSkeleton, SectionTitle, useRecordList } from "../components/RecordLayout";
+import { StageBadge, StageSelect } from "../components/Stage";
 import { Timeline } from "../components/Timeline";
 import { useToast } from "../components/Toaster";
 import { NotFound } from "../Layout";
-import { Avatar, Badge, Button, CompanyLogo, Crumbs, cx, EnrichmentBadge, errorMessage, ErrorNote, Icon, PageHeader, RelativeTime, selectClass, Skeleton, useEscapeTo } from "../ui";
+import { Avatar, Badge, Button, CompanyLogo, Crumbs, cx, EnrichmentBadge, errorMessage, ErrorNote, Icon, PageHeader, RelativeTime, Skeleton } from "../ui";
 
 const missing = { title: "Company not found", body: "The link may be wrong, or the company was removed.", parent: { label: "Companies", to: "/companies" } };
 
@@ -40,7 +41,7 @@ function CompanyView({ id }: { id: CompanyID }) {
   const status = useStatus();
   const stages = useStages();
   const [deleting, setDeleting] = useState(false);
-  useEscapeTo("/companies");
+  const list = useRecordList("/companies");
 
   const settle = (c: Company) => {
     qc.setQueryData<CompanyDetail>(keys.company(id), (d) => d && { ...d, ...c });
@@ -74,14 +75,14 @@ function CompanyView({ id }: { id: CompanyID }) {
       void qc.invalidateQueries({ queryKey: ["contact"] });
       void qc.invalidateQueries({ queryKey: keys.status });
       toast(`Deleted ${company.data ? companyLabel(company.data) : "the company"}`);
-      void navigate("/companies", { replace: true, viewTransition: true });
+      void navigate(list, { replace: true, viewTransition: true });
     },
   });
 
   if (company.isPending) {
     return (
       <>
-        <PageHeader title={<Crumbs parent="Companies" to="/companies" current="" />} />
+        <PageHeader compact title={<Crumbs parent="Companies" to={list} current="" />} />
         <RecordSkeleton square />
       </>
     );
@@ -102,13 +103,12 @@ function CompanyView({ id }: { id: CompanyID }) {
   const pinned = new Set(c.manual_fields ?? []);
   const contacts = c.contacts ?? [];
   const place = [c.headquarters, c.country && countryName(c.country)].filter(Boolean).join(", ");
-  const facts = [c.industry, c.employee_range && `${c.employee_range} employees`, place, c.stock].filter(Boolean);
   const segments = c.segments ?? [];
   const canEnrich = status.data?.enrichment_enabled && !status.data.enrichment_halt;
 
   return (
     <>
-      <PageHeader title={<Crumbs parent="Companies" to="/companies" current={label} />}>
+      <PageHeader compact title={<Crumbs parent="Companies" to={list} current={label} />}>
         {canEnrich && (
           <Button size="sm" onClick={() => enrich.mutate()} disabled={enrich.isPending || c.enrichment === "running"} title="Look this company up on context.dev again" aria-label="Re-enrich">
             <Icon name="refresh" className={cx("size-3.5", enrich.isPending && "animate-spin")} />
@@ -124,9 +124,9 @@ function CompanyView({ id }: { id: CompanyID }) {
         head={
           <>
             <div className="flex items-start gap-4">
-              <CompanyLogo company={c} size={52} />
+              <CompanyLogo company={c} size={64} />
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-xl font-semibold" title={label}>
+                <h2 className="text-xl font-semibold [overflow-wrap:anywhere] md:text-2xl" title={label}>
                   {label}
                 </h2>
                 {c.tagline && (
@@ -139,37 +139,30 @@ function CompanyView({ id }: { id: CompanyID }) {
                     onReset={async () => settle(await api.companies.resetField(id, "tagline"))}
                   />
                 )}
-                <a href={`https://${c.domain}`} target="_blank" rel="noreferrer noopener" className="inline-flex max-w-full items-center gap-1 text-sm text-muted hover:text-fg">
+                <a href={`https://${c.domain}`} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex max-w-full items-center gap-1.5 text-ui text-muted hover:text-fg">
+                  <Icon name="globe" className="size-3.5" />
                   <span className="truncate">{c.domain}</span>
                   <Icon name="external" className="size-3" />
                 </a>
-                {facts.length > 0 && <p className="mt-1 text-sm text-muted">{facts.join(" · ")}</p>}
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <label className="flex items-center gap-2 text-xs text-muted">
-                Stage
-                <select
-                  className={selectClass}
-                  value={setStage.isPending ? setStage.variables : (c.stage ?? "")}
-                  disabled={setStage.isPending}
-                  onChange={(e) => setStage.mutate(e.target.value)}
-                >
-                  <option value="">No stage</option>
-                  {(stages.data ?? (c.stage ? [c.stage] : [])).map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <span className="text-xs text-faint">
-                {c.stage ? "People who sign up here start in it." : c.contact_count > 0 ? `Moves all ${plural(c.contact_count, "contact")} here when set.` : "New contacts here start in it once set."}
+              <StageSelect
+                emptyLabel="No stage"
+                value={setStage.isPending ? setStage.variables : (c.stage ?? "")}
+                options={stages.data}
+                disabled={setStage.isPending}
+                onChange={(value) => setStage.mutate(value)}
+              />
+              <span className="flex-[1_1_14rem] text-xs leading-4.5 text-muted">
+                {c.contact_count > 0
+                  ? `Setting a stage also moves ${plural(c.contact_count, "contact")}. New contacts start in that stage.`
+                  : "New contacts at this company start in the stage you choose."}
               </span>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-1.5 empty:hidden">
               <EnrichmentBadge state={c.enrichment} status={status.data} />
-              {segments.map((s) => (
+              {segments.filter((s) => s !== c.industry).map((s) => (
                 <Badge key={s} title={s}>
                   <span className="truncate">{s}</span>
                 </Badge>
@@ -177,6 +170,12 @@ function CompanyView({ id }: { id: CompanyID }) {
             </div>
             <div className="mt-3 empty:hidden">
               <ErrorNote error={enrich.error} />
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-surface border border-line bg-header px-4 py-3.5 text-ui text-muted [overflow-wrap:anywhere] empty:hidden [&>span]:flex [&>span]:items-center [&>span]:gap-2">
+              {c.industry && <span><Icon name="briefcase" />{c.industry}</span>}
+              {c.employee_range && <span><Icon name="users" />{c.employee_range} employees</span>}
+              {place && <span><Icon name="location" />{place}</span>}
+              {c.stock && <span>{c.stock}</span>}
             </div>
           </>
         }
@@ -205,13 +204,13 @@ function CompanyView({ id }: { id: CompanyID }) {
         }
       >
         <section>
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <SectionTitle className="mb-0">
-              People {contacts.length > 0 && <span className="text-faint">{plural(c.contact_count, "contact")}</span>}
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <SectionTitle className="mb-0!">
+              People {contacts.length > 0 && <span className="text-ui font-normal text-faint tabular-nums">{c.contact_count.toLocaleString()}</span>}
             </SectionTitle>
-            {c.contact_count > contacts.length && (
-              <Link to={`/contacts?company=${c.id}`} className="text-xs text-muted underline-offset-2 hover:text-fg hover:underline">
-                See all in Contacts
+            {c.contact_count > 0 && (
+              <Link to={`/contacts?company=${c.id}`} className="flex items-center gap-1 text-ui text-muted underline-offset-2 hover:text-fg hover:underline">
+                View in Contacts <Icon name="arrowRight" className="size-3.5" />
               </Link>
             )}
           </div>
@@ -227,15 +226,15 @@ function CompanyView({ id }: { id: CompanyID }) {
                     to={`/contacts/${p.id}`}
                     onMouseEnter={() => prefetch.contact(p.id)}
                     onFocus={() => prefetch.contact(p.id)}
-                    className="flex items-center gap-3 px-3 py-2 transition-colors hover:bg-subtle"
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-header"
                   >
-                    <Avatar src={p.avatar_url} label={contactLabel(p)} size={28} />
+                    <Avatar src={p.avatar_url} label={contactLabel(p)} size={36} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{contactLabel(p)}</span>
-                      <span className="block truncate text-xs text-muted">{p.title || p.email}</span>
+                      <span className="block truncate text-ui text-muted">{p.title || p.email}</span>
                     </span>
-                    <Badge>{p.stage}</Badge>
-                    <RelativeTime iso={p.first_seen_at} className="hidden w-24 shrink-0 text-right text-xs whitespace-nowrap text-faint sm:block" />
+                    <StageBadge name={p.stage} className="max-w-[35%]" />
+                    <RelativeTime iso={p.first_seen_at} className="hidden w-24 shrink-0 text-right text-xs whitespace-nowrap text-faint sm:block lg:max-xl:hidden" />
                   </Link>
                 </li>
               ))}
@@ -267,7 +266,7 @@ function Links({ company: c }: { company: Company }) {
   if (!Object.values(links).some(Boolean)) return null;
   return (
     <>
-      <SectionTitle className="mt-6">Links</SectionTitle>
+      <SectionTitle className="mt-6 border-t border-line pt-5">Links</SectionTitle>
       <LinkList links={links} />
     </>
   );

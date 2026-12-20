@@ -1,8 +1,7 @@
 import { Link } from "react-router";
+import { KeyringArt } from "../components/KeyringArt";
 import { useProviders } from "../queries";
-import { buttonClass, CodeBlock, cx, Icon } from "../ui";
-
-const or = new Intl.ListFormat("en", { type: "disjunction" });
+import { CodeBlock, Icon } from "../ui";
 
 export function signupCurl(origin: string): string {
   return `curl -X POST ${origin}/v1/signups \\
@@ -11,60 +10,64 @@ export function signupCurl(origin: string): string {
   -d '{"email": "ada@example.com", "name": "Ada Lovelace"}'`;
 }
 
-/** The contacts list before the first sign-up. */
-export function Onboarding() {
-  const providers = useProviders();
-  const names = providers.data?.map((p) => p.title) ?? [];
-  return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:px-5 md:py-14">
-      <div className="flex items-center gap-2 text-xs font-medium text-muted">
-        <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-          <span className="relative inline-flex size-2 rounded-full bg-success" />
-        </span>
-        Listening for sign-ups
-      </div>
-      <h2 className="mt-3 text-xl font-semibold">Bring in your first sign-up</h2>
-      <p className="mt-1.5 text-sm text-muted">
-        Keyring records everyone who signs up to your product. Pick one way in. New contacts appear here on their own, no reload needed.
-      </p>
+const choice = "flex w-full cursor-pointer items-center gap-3.5 p-4 text-left transition-colors hover:bg-header focus-visible:outline-offset-[-3px] sm:p-5";
+const tile = "grid size-10 shrink-0 place-items-center rounded-surface border border-line bg-header text-muted";
 
-      <ol className="mt-8 space-y-4">
-        <li className="rounded-surface border border-line bg-surface p-4">
-          <div className="flex items-start gap-3">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-subtle text-xs font-semibold text-fg">1</span>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-medium">Connect your auth provider</h3>
-              <p className="mt-0.5 text-sm text-muted">
-                {names.length > 0 && `${or.format(names)}. `}Paste one webhook URL and every new sign-up flows in.
-              </p>
-              <Link
-                to="/settings/providers"
-                className={cx(buttonClass({ variant: "primary" }), "mt-3")}
-              >
-                <Icon name="plug" className="size-3.5" />
-                Connect a provider
-              </Link>
-            </div>
+/** Different ways to bring people in, all optional. */
+export function Onboarding({ onNew }: { onNew: () => void }) {
+  const providers = useProviders();
+  const connected = providers.data?.filter((p) => p.connected).map((p) => p.title) ?? [];
+  const listening = connected.length > 0;
+
+  return (
+    <div className="mx-auto flex min-h-full max-w-[37rem] flex-col justify-center px-4 pt-2 pb-16 sm:pb-24">
+      <KeyringArt small />
+      <div className="mt-4 text-center">
+        <h2 className="text-2xl font-semibold text-balance md:text-3xl">
+          {listening ? "Ready for your first sign-up" : "Add your first contact"}
+        </h2>
+        <p className="mx-auto mt-2 max-w-[26rem] text-sm leading-5.5 text-balance text-muted">
+          {listening
+            ? `Listening for sign-ups from ${new Intl.ListFormat("en").format(connected)}. New contacts will appear here automatically.`
+            : "Bring in new sign-ups automatically or add the people you already know."}
+        </p>
+      </div>
+      <div className="mt-7 divide-y divide-line overflow-hidden rounded-overlay border border-line bg-surface shadow-raised">
+        <Link to="/settings/providers" className={choice}>
+          <span className="grid size-10 shrink-0 place-items-center rounded-surface border border-accent/15 bg-accent-soft text-accent-fg">
+            <Icon name="plug" className="size-5" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-sm font-semibold">{listening ? "Manage providers" : "Connect a provider"}</span>
+            <span className="mt-0.5 block text-ui text-muted">Sync sign-ups from your auth provider.</span>
+          </span>
+          <Icon name="arrowRight" className="size-4 text-muted" />
+        </Link>
+        <details className="group">
+          <summary className={choice}>
+            <span className={tile}><Icon name="code" className="size-5" /></span>
+            <span className="flex-1">
+              <span className="block text-sm font-semibold">Send sign-ups with the API</span>
+              <span className="mt-0.5 block text-ui text-muted">Call Keyring from your own backend.</span>
+            </span>
+            <Icon name="down" className="size-4 text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="space-y-3 px-4 pt-1 pb-5 sm:px-5">
+            <p className="text-ui text-muted">
+              <Link to="/settings/keys" className="font-medium text-fg underline underline-offset-2">Create an API key</Link> with read and edit access, then run this example.
+            </p>
+            <CodeBlock label="Add a sign-up" code={signupCurl(location.origin)} />
           </div>
-        </li>
-        <li className="rounded-surface border border-line bg-surface p-4">
-          <div className="flex items-start gap-3">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-subtle text-xs font-semibold text-muted">2</span>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-medium">Or send sign-ups from your own backend</h3>
-              <p className="mt-0.5 mb-3 text-sm text-muted">
-                Any auth system works. Call this when someone signs up, with a key from{" "}
-                <Link to="/settings/keys" className="text-fg underline underline-offset-2 hover:opacity-70">
-                  Settings, API keys
-                </Link>
-                .
-              </p>
-              <CodeBlock code={signupCurl(location.origin)} />
-            </div>
-          </div>
-        </li>
-      </ol>
+        </details>
+        <button type="button" onClick={onNew} className={choice}>
+          <span className={tile}><Icon name="person" className="size-5" /></span>
+          <span className="flex-1">
+            <span className="block text-sm font-semibold">Add a contact by hand</span>
+            <span className="mt-0.5 block text-ui text-muted">An email address is all you need.</span>
+          </span>
+          <Icon name="arrowRight" className="size-4 text-muted" />
+        </button>
+      </div>
     </div>
   );
 }

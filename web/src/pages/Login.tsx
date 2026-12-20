@@ -3,22 +3,28 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router";
 import { api, ApiError, oauthURL, type OAuthStart, type SecondFactor, type SignInProvider, type SignInResponse } from "../api";
 import { keys, useAuthOptions } from "../queries";
-import { Button, ErrorNote, Field, Icon, inputClass, Logo, PageSpinner } from "../ui";
+import { Button, ErrorNote, Field, Icon, inputClass, Logo, PageSpinner, usePageTitle } from "../ui";
 import { assertPasskey } from "../webauthn";
+import { KeyringArt } from "../components/KeyringArt";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
+  usePageTitle(title);
   return (
-    <main className="grid min-h-full place-items-center bg-bg px-4 py-12">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-2">
-          <Logo className="size-7 text-sm" />
-          <span className="text-base font-semibold">Keyring</span>
+    <main className="grid min-h-full bg-surface lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col px-6 py-6 sm:px-10 lg:py-9">
+        <div className="flex items-center gap-2">
+          <Logo />
+          <span className="text-xl font-semibold tracking-[-0.045em]">Keyring</span>
         </div>
-        <div className="rounded-overlay border border-line bg-surface p-6 shadow-raised">
-          <h1 className="text-lg font-semibold">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
-          <div className="mt-5">{children}</div>
+        <div className="auth-form mx-auto my-auto w-full max-w-[24rem] pt-6 pb-18 sm:pt-10 lg:pb-24">
+          <div className="mb-5 lg:hidden"><KeyringArt small /></div>
+          <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-[32px] sm:leading-10">{title}</h1>
+          {subtitle && <p className="mt-2 text-sm leading-5.5 text-pretty text-muted">{subtitle}</p>}
+          <div className="mt-7">{children}</div>
         </div>
+      </div>
+      <div className="hidden p-3 pl-0 lg:grid [&>div]:rounded-[1.5rem]">
+        <KeyringArt />
       </div>
     </main>
   );
@@ -131,13 +137,18 @@ function FirstFactorStep({ expired }: { expired: boolean }) {
   }
   if (options.data?.setup_required) {
     return (
-      <AuthShell title="Set up Keyring" subtitle="Nobody can sign in yet.">
+      <AuthShell title="Set up Keyring" subtitle="Create the first account to open your workspace.">
         <div className="space-y-3">
           <ErrorNote error={error} />
-          <p className="rounded-control border border-line bg-subtle p-3 text-xs leading-relaxed text-muted">
-            When Keyring starts, the server log prints a one-time setup link. Open it to create the first account with a passkey or a configured sign-in
-            provider. Restart Keyring to print a fresh link.
-          </p>
+          <div className="flex items-start gap-3 rounded-surface border border-line bg-header p-4">
+            <Icon name="link" className="mt-0.5 size-4 text-accent-fg" />
+            <div>
+              <p className="font-medium">Open your setup link</p>
+              <p className="mt-1 text-ui leading-5 text-muted">
+                Look in the Keyring server log for the one-time link. Open it to register a passkey or use a configured sign-in provider. Restart Keyring if you need a fresh link.
+              </p>
+            </div>
+          </div>
         </div>
       </AuthShell>
     );
@@ -145,11 +156,11 @@ function FirstFactorStep({ expired }: { expired: boolean }) {
 
   const providers = options.data?.providers ?? [];
   return (
-    <AuthShell title="Sign in" subtitle="Every sign-up from every auth provider, in one place.">
+    <AuthShell title="Sign in to Keyring" subtitle="Open your workspace to see contacts and companies.">
       <div className="space-y-3">
         <ErrorNote error={error ?? options.error} />
         <Button variant="primary" className="w-full" onClick={() => passkey.mutate()} disabled={passkey.isPending}>
-          <Icon name="key" className="size-3.5" />
+          <Icon name="key" className="size-[17px]" />
           {passkey.isPending ? "Waiting for your passkey…" : "Sign in with passkey"}
         </Button>
         <ProviderButtons providers={providers} start={{ intent: "login", next: safeNext(params.get("next")) }} />
@@ -171,7 +182,7 @@ function FirstFactorStep({ expired }: { expired: boolean }) {
           </form>
         </>
       )}
-      <p className="mt-5 text-xs text-muted">New here? Ask a teammate for an invite link from Settings, Team.</p>
+      <p className="mt-6 text-ui leading-5 text-muted">Ask a teammate for an invite from <span className="whitespace-nowrap font-medium text-fg">Settings → Team</span>.</p>
     </AuthShell>
   );
 }

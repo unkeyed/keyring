@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { api, ApiError } from "../api";
 import { keys, useStages } from "../queries";
 import { useToast } from "./Toaster";
-import { Button, Dialog, DialogBody, DialogFooter, ErrorNote, Field, inputClass, selectClass } from "../ui";
+import { StageSelect } from "./Stage";
+import { Button, Dialog, DialogBody, DialogFooter, ErrorNote, Field, inputClass } from "../ui";
 
 /** A 409 from a create names the record that already exists; link to it instead of showing the raw error. */
 function CreateError({ error, to, onNavigate }: { error: unknown; to: string; onNavigate: () => void }) {
@@ -43,7 +44,7 @@ function CreateForm({
   return (
     <form onSubmit={handle}>
       <DialogBody>
-        <div className="space-y-3">
+        <div className="space-y-4">
           {children}
           {error}
         </div>
@@ -82,6 +83,8 @@ function NewContactForm({ onClose }: { onClose: () => void }) {
     mutationFn: () => api.contacts.create({ email: email.trim(), name: name.trim(), title: title.trim(), stage: stage || undefined }),
     onSuccess: (c) => {
       void qc.invalidateQueries({ queryKey: keys.contacts });
+      void qc.invalidateQueries({ queryKey: keys.companies });
+      if (c.company) void qc.invalidateQueries({ queryKey: keys.company(c.company.id) });
       void qc.invalidateQueries({ queryKey: keys.status });
       onClose();
       toast(`Added ${c.name || c.email}`);
@@ -96,24 +99,19 @@ function NewContactForm({ onClose }: { onClose: () => void }) {
       submit="Add contact"
       error={<CreateError error={create.error} to="/contacts" onNavigate={onClose} />}
     >
-      <Field label="Email" hint="Their company is found from the email domain, then enriched.">
-        <input type="email" required autoFocus data-autofocus autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+      <Field label="Email" hint="Keyring uses the email domain to find the company.">
+        <input type="email" required autoFocus data-autofocus autoComplete="off" placeholder="alex@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
       </Field>
       <Field label="Name">
-        <input autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        <input autoComplete="off" placeholder="Full name (optional)" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
       </Field>
       <Field label="Title">
-        <input autoComplete="off" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
+        <input autoComplete="off" placeholder="Job title (optional)" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
       </Field>
-      <Field label="Stage">
-        <select value={stage || stages.data?.[0] || ""} onChange={(e) => setStage(e.target.value)} className={`${selectClass} w-full`}>
-          {stages.data?.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <div>
+        <StageSelect showLabel value={stage} emptyLabel="Automatic" onChange={setStage} options={stages.data} />
+        {!stage && <p className="mt-1 text-xs text-faint">Use the company’s stage if set, otherwise the first stage.</p>}
+      </div>
     </CreateForm>
   );
 }
@@ -158,11 +156,11 @@ function NewCompanyForm({ onClose }: { onClose: () => void }) {
       submit="Add company"
       error={<CreateError error={create.error} to="/companies" onNavigate={onClose} />}
     >
-      <Field label="Domain" hint="Like acme.com. The logo, links and details are filled in from it.">
-        <input required autoFocus data-autofocus autoComplete="off" spellCheck={false} placeholder="acme.com" value={domain} onChange={(e) => setDomain(e.target.value)} className={inputClass} />
+      <Field label="Domain" hint="Use the company’s website or email domain.">
+        <input required autoFocus data-autofocus autoComplete="off" inputMode="url" autoCapitalize="none" spellCheck={false} placeholder="acme.com" value={domain} onChange={(e) => setDomain(e.target.value)} className={inputClass} />
       </Field>
-      <Field label="Name" hint="Optional. Leave it empty to use the name enrichment finds.">
-        <input autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+      <Field label="Name">
+        <input autoComplete="off" placeholder="Company name (optional)" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
       </Field>
     </CreateForm>
   );

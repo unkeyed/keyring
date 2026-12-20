@@ -2,101 +2,108 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
-  Neutral grays carry the whole interface. The primary action is the
-  foreground colour itself: near-black on light, near-white on dark.
-  Colour appears only for status (success, warn, danger, info).
-*/
+/* The workspace frame, paper and raised controls are separate layers in both themes. */
 :root {
-  --bg: oklch(0.992 0 0);
-  --surface: oklch(1 0 0);
-  --header: oklch(0.975 0 0);
-  --subtle: oklch(0 0 0 / 0.05);
-  --subtle-strong: oklch(0 0 0 / 0.085);
-  --line: oklch(0 0 0 / 0.09);
-  --line-strong: oklch(0 0 0 / 0.14);
-  --line-hover: oklch(0 0 0 / 0.22);
-  --fg: oklch(0.24 0 0);
-  --muted: oklch(0.5 0 0);
-  --faint: oklch(0.55 0 0);
-  --primary: oklch(0.24 0 0);
-  --primary-hover: oklch(0.33 0 0);
-  --primary-fg: oklch(1 0 0);
-  --halo: oklch(0 0 0 / 0.08);
-  --ring: oklch(0.55 0 0);
-  --success: oklch(0.55 0.1 179);
-  --success-soft: oklch(0.74 0.14 172 / 0.14);
-  --warn: oklch(0.57 0.13 64);
-  --warn-soft: oklch(0.86 0.17 88 / 0.24);
-  --danger: oklch(0.56 0.2 33);
-  --danger-soft: oklch(0.63 0.23 32 / 0.09);
-  --info: oklch(0.55 0.16 252);
-  --info-soft: oklch(0.59 0.22 258 / 0.09);
-  --elevation-floating: 0 0 0 1px var(--line), 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --elevation-raised: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --elevation-button: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.08);
-  --scrim: rgb(0 0 0 / 0.2);
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --header: #f9f9f8;
+  --subtle: rgb(50 47 40 / 0.05);
+  --subtle-strong: rgb(50 47 40 / 0.09);
+  --line: rgb(46 42 34 / 0.095);
+  --line-strong: rgb(46 42 34 / 0.16);
+  --line-hover: rgb(46 42 34 / 0.3);
+  --fg: #201f1d;
+  --muted: #62615e;
+  --faint: #6b6a66;
+  --primary: #242320;
+  --primary-hover: #393834;
+  --primary-fg: #fff;
+  --accent: #f45116;
+  --accent-fg: #b23709;
+  --accent-soft: #fff1e9;
+  --halo: rgb(241 85 24 / 0.13);
+  --ring: #d34a15;
+  --success: #15704e;
+  --success-soft: #e6f6ec;
+  --warn: #925005;
+  --warn-soft: #fff2d9;
+  --danger: #b4352c;
+  --danger-soft: #ffedea;
+  --info: #255ab8;
+  --info-soft: #eaf2ff;
+  --elevation-floating: 0 0 0 1px var(--line), 0 18px 60px -12px rgb(30 26 20 / 0.2), 0 3px 10px rgb(30 26 20 / 0.05);
+  --elevation-raised: 0 1px 3px rgb(36 32 24 / 0.04), 0 2px 5px -2px rgb(36 32 24 / 0.05);
+  --elevation-button: inset 0 1px rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(36 32 24 / 0.12);
+  --scrim: rgb(29 27 24 / 0.24);
   color-scheme: light;
 }
 
 .dark {
-  --bg: oklch(0.178 0 0);
-  --surface: oklch(0.205 0 0);
-  --header: oklch(0.213 0 0);
-  --subtle: oklch(1 0 0 / 0.07);
-  --subtle-strong: oklch(1 0 0 / 0.11);
-  --line: oklch(1 0 0 / 0.1);
-  --line-strong: oklch(1 0 0 / 0.16);
-  --line-hover: oklch(1 0 0 / 0.26);
-  --fg: oklch(0.95 0 0);
-  --muted: oklch(0.77 0 0);
-  --faint: oklch(0.62 0 0);
-  --primary: oklch(0.96 0 0);
-  --primary-hover: oklch(0.87 0 0);
-  --primary-fg: oklch(0.18 0 0);
-  --halo: oklch(1 0 0 / 0.1);
-  --ring: oklch(0.65 0 0);
-  --success: oklch(0.79 0.15 176);
-  --success-soft: oklch(0.89 0.17 175 / 0.12);
-  --warn: oklch(0.86 0.17 88);
-  --warn-soft: oklch(0.79 0.17 71 / 0.12);
-  --danger: oklch(0.78 0.13 35);
-  --danger-soft: oklch(0.65 0.24 33 / 0.17);
-  --info: oklch(0.76 0.13 250);
-  --info-soft: oklch(0.6 0.22 258 / 0.2);
-  --elevation-floating: 0 0 0 1px var(--line), 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
-  --elevation-raised: 0 1px 2px rgb(0 0 0 / 0.3);
-  --elevation-button: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.3);
-  --scrim: rgb(0 0 0 / 0.5);
+  --bg: #151514;
+  --surface: #1d1d1c;
+  --header: #232322;
+  --subtle: rgb(245 243 235 / 0.065);
+  --subtle-strong: rgb(245 243 235 / 0.11);
+  --line: rgb(245 243 235 / 0.095);
+  --line-strong: rgb(245 243 235 / 0.17);
+  --line-hover: rgb(245 243 235 / 0.32);
+  --fg: #f4f3ef;
+  --muted: #b6b5b0;
+  --faint: #a3a29e;
+  --primary: #f5f4f0;
+  --primary-hover: #deddd8;
+  --primary-fg: #1b1b19;
+  --accent: #ff7138;
+  --accent-fg: #ff9969;
+  --accent-soft: #41291f;
+  --halo: rgb(250 100 38 / 0.17);
+  --ring: #ff8048;
+  --success: #75dcb1;
+  --success-soft: #19382d;
+  --warn: #f9bf6a;
+  --warn-soft: #402f19;
+  --danger: #ff9a8d;
+  --danger-soft: #462622;
+  --info: #91bcff;
+  --info-soft: #1d3355;
+  --elevation-floating: 0 0 0 1px var(--line-strong), 0 18px 60px -12px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.2);
+  --elevation-raised: inset 0 1px rgb(255 255 255 / 0.035), 0 1px 3px rgb(0 0 0 / 0.2);
+  --elevation-button: inset 0 1px white, 0 1px 3px rgb(0 0 0 / 0.36);
+  --scrim: rgb(0 0 0 / 0.52);
   color-scheme: dark;
 }
-
 @theme {
   --text-*: initial;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
-  --text-sm: 0.8125rem;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
-  --text-sm--letter-spacing: -0.01em;
+  --text-sm--letter-spacing: -0.014em;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.125rem;
+  --text-ui--letter-spacing: -0.01em;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5rem;
   --text-base--letter-spacing: -0.011em;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.75rem;
-  --text-lg--letter-spacing: -0.012em;
+  --text-lg--letter-spacing: -0.025em;
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.75rem;
-  --text-xl--letter-spacing: -0.012em;
+  --text-xl--letter-spacing: -0.03em;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
-  --text-2xl--letter-spacing: -0.012em;
+  --text-2xl--letter-spacing: -0.035em;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-3xl--letter-spacing: -0.04em;
 
-  --radius-inner: 0.25rem;
-  --radius-control: 0.375rem;
-  --radius-surface: 0.5rem;
-  --radius-overlay: 0.75rem;
+  --radius-inner: 0.325rem;
+  --radius-control: 0.5rem;
+  --radius-surface: 0.75rem;
+  --radius-overlay: 1rem;
 }
 
 @theme inline {
@@ -116,6 +123,9 @@
   --color-primary-fg: var(--primary-fg);
   --color-halo: var(--halo);
   --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warn: var(--warn);
@@ -160,11 +170,34 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--subtle-strong);
+    background: color-mix(in srgb, var(--accent) 23%, transparent);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+  }
+  select:not(:disabled),
+  [data-row] {
+    cursor: pointer;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  /* Keep a dialog's controls reachable when the on-screen keyboard opens. */
+  dialog > div > form {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+}
+
+/* Avoid focus zoom when typing on a phone, including in compact editors. */
+@media (max-width: 47.999rem) {
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    font-size: 1rem;
   }
 }
 
@@ -264,5 +297,118 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+@layer components {
+  .ui-button {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3.5 text-sm font-medium whitespace-nowrap transition-colors;
+  }
+  .ui-button-small {
+    @apply h-8 px-2.5 text-ui;
+  }
+  @media (pointer: coarse) {
+    .ui-button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+    .ui-button-small {
+      min-height: 2.5rem;
+    }
+    input:not([type="checkbox"]),
+    select {
+      min-height: 2.5rem;
+    }
+  }
+  .directory {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+  .directory thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--header);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+  .directory th {
+    height: 2.5rem;
+    font-weight: 500;
+  }
+  .directory tbody tr {
+    height: 4rem;
+    scroll-margin-top: 2.5rem;
+    transition: background-color 120ms;
+  }
+  .directory tbody tr:hover {
+    background: var(--header);
+  }
+  .directory tbody tr:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+  }
+  .directory tbody tr:focus-visible td:first-child {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .directory :is(th, td) {
+    padding-inline: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .directory :is(th, td):first-child {
+    padding-left: 1.75rem;
+  }
+  .directory :is(th, td):last-child {
+    padding-right: 1.75rem;
+    text-align: right;
+  }
+}
+
+@layer components {
+  .keyring-art {
+    background-color: #eeeee9;
+    color: rgb(96 89 77 / 0.13);
+    background-image: radial-gradient(ellipse at 48% 38%, #fafaf7, transparent 78%);
+    overflow: hidden;
+  }
+  .dark .keyring-art {
+    background-color: #151514;
+    color: rgb(238 232 215 / 0.11);
+    background-image: radial-gradient(ellipse at 48% 38%, #32312e, transparent 78%);
+  }
+  .keyring-art img {
+    width: min(72%, 58vh, 33rem);
+    filter: drop-shadow(0 24px 18px rgb(40 27 13 / 0.16)) drop-shadow(0 6px 6px rgb(40 26 12 / 0.09));
+    transform-origin: 25% 18%;
+    transition: transform 550ms cubic-bezier(.25,1.45,.4,1);
+  }
+  .keyring-art img:hover {
+    transform: rotate(4deg);
+  }
+  .keyring-art-small {
+    width: 100%;
+    height: 10rem;
+    background: transparent;
+    mask-image: radial-gradient(ellipse 50% 65%, #000 55%, transparent 98%);
+  }
+  .dark .keyring-art-small {
+    background: transparent;
+  }
+  .keyring-art-small img {
+    width: 8rem;
+    filter: drop-shadow(0 9px 7px rgb(40 26 12 / 0.14));
+  }
+  .keyring-art-small svg {
+    width: 140%;
+    rotate: 27deg;
+    transform: scaleY(.6);
+    stroke-width: .75;
+  }
+  .auth-form :is(button:not([role]), input) {
+    min-height: 2.75rem;
   }
 }

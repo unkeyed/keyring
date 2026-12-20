@@ -41,7 +41,7 @@ export function useRowNav({
   };
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.isComposing) return;
     const search = searchRef.current;
     if (isTyping(e.target)) {
       if (!search || e.target !== search) return;
@@ -54,7 +54,10 @@ export function useRowNav({
       return;
     }
     if (document.querySelector("dialog[open]")) return;
-    const onRow = e.target instanceof HTMLElement && e.target.closest("[data-row]") !== null;
+    const onRow = e.target instanceof Element && e.target.closest("[data-row]");
+    // Tab from a contact row reaches its company link. Let Enter follow that link.
+    if (e.key === "Enter" && e.target instanceof HTMLAnchorElement && e.target !== onRow) return;
+    const grid = onRow && onRow.closest("[data-grid]");
     if (e.key === "/") {
       e.preventDefault();
       search?.focus();
@@ -62,6 +65,12 @@ export function useRowNav({
     } else if (e.key === "n") {
       e.preventDefault();
       onNew();
+    } else if (grid && e.key.startsWith("Arrow")) {
+      // Read the current grid at keydown, including after a resize or sidebar toggle.
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "ArrowDown" ? columns : -columns;
+      e.preventDefault();
+      move(Math.max(0, Math.min(count - 1, at + step)));
     } else if ((e.key === "j" || e.key === "ArrowDown") && count > 0) {
       e.preventDefault();
       move(onRow ? Math.min(at + 1, count - 1) : at);

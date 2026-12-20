@@ -29,7 +29,7 @@ interface Props {
  * Read and edit mode share one box: same height, padding and border width,
  * so starting an edit never moves the text or resizes the row.
  */
-const box = "w-full min-w-0 rounded-control border px-1.5 py-[3px] text-left text-sm";
+const box = "w-full min-w-0 rounded-control border px-1.5 py-[5px] text-left text-sm";
 
 /** A property row that edits in place: click, type, Enter saves, Escape cancels. */
 export function EditableField({ label, value, pinned, onSave, onReset, multiline, placeholder = "Empty", editPlaceholder, href, format, lead, clamp, bare, className }: Props) {
@@ -100,8 +100,8 @@ export function EditableField({ label, value, pinned, onSave, onReset, multiline
   }, [clamp, expanded, shown, editing]);
 
   return (
-    <div className={cx("group", bare ? "-mx-1.5" : "grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-2 py-0.5", className)}>
-      <label htmlFor={id} className={bare ? "sr-only" : "flex h-7 items-center gap-1 text-xs text-muted"}>
+    <div className={cx("group", bare ? "-ml-1.5" : "grid grid-cols-[min(6rem,32%)_minmax(0,1fr)] items-start gap-x-2 py-0.5", className)}>
+      <label htmlFor={id} className={bare ? "sr-only" : "flex h-8 items-center gap-1 text-ui text-muted"}>
         {label}
         {pinned && (
           <span title="Edited by a person. Sign-ups and enrichment won't overwrite it." className="text-faint">
@@ -125,7 +125,7 @@ export function EditableField({ label, value, pinned, onSave, onReset, multiline
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKeyDown}
                 onBlur={commit}
-                className={cx(box, "field-sizing-content min-h-7 resize-none border-fg bg-surface placeholder:text-faint focus:outline-none")}
+                className={cx(box, "field-sizing-content min-h-8 resize-none border-ring bg-surface ring-3 ring-halo placeholder:text-faint focus:outline-none")}
               />
             ) : (
               <input
@@ -137,7 +137,7 @@ export function EditableField({ label, value, pinned, onSave, onReset, multiline
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKeyDown}
                 onBlur={commit}
-                className={cx(box, "h-7 border-fg bg-surface placeholder:text-faint focus:outline-none")}
+                className={cx(box, "h-8 border-ring bg-surface ring-3 ring-halo placeholder:text-faint focus:outline-none")}
               />
             )
           ) : (
@@ -149,7 +149,7 @@ export function EditableField({ label, value, pinned, onSave, onReset, multiline
               onClick={() => setDraft(value)}
               className={cx(
                 box,
-                "min-h-7 border-transparent transition-colors hover:bg-subtle",
+                "min-h-8 border-transparent transition-colors hover:bg-subtle pointer-coarse:min-h-10",
                 multiline ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "truncate",
                 clamped && "line-clamp-4",
                 !value ? "text-faint" : lead ? "text-muted" : "text-fg",

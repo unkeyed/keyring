@@ -73,7 +73,7 @@ export function Setup() {
     );
   }
   return (
-    <AuthShell title="Set up Keyring" subtitle="Create the first account. You sign in with a passkey, so there is no password to choose.">
+    <AuthShell title="Set up Keyring" subtitle="Create the first account with a passkey. You can invite teammates once you’re signed in.">
       <form onSubmit={submit} className="space-y-3">
         <Field label="Your name">
           <input className={inputClass} autoComplete="name" required autoFocus value={name} onChange={(e) => setName(e.target.value)} />

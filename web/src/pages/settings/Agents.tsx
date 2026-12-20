@@ -24,8 +24,7 @@ export function Agents() {
   return (
     <>
       <SettingsHeader title="Agents & MCP">
-        Give an agent the same CRM your team sees. The MCP server at <code className="font-mono text-fg">/mcp</code> lets it search, read and update contacts
-        as you; the REST API does the same over HTTP with an API key.
+        Let an agent search and update contacts as you. Connect a client to <code className="font-mono text-fg">/mcp</code> or use an API key for REST requests.
       </SettingsHeader>
 
       <section className="space-y-4">
@@ -33,8 +32,8 @@ export function Agents() {
         <CodeBlock label="Claude Code" code={s.claude} />
         <CodeBlock label="Cursor (.cursor/mcp.json)" code={s.cursor} />
         <p className="text-sm text-muted">
-          There is no key to paste. The first time the agent reaches Keyring, it opens your browser: sign in, check the app's name and where it sends you back,
-          and approve. From then on the agent acts as you, and its changes show on the timeline as{" "}
+          When the client opens your browser, sign in and check the app name and return address before approving.
+          The agent can then act as you. Its changes appear on the timeline as{" "}
           <span className="font-medium text-fg">Claude Code (via {me.data?.label ?? "you"})</span>.
         </p>
       </section>

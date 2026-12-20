@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Activity, ActivityData, ActivityKind, FieldChanges, FieldDiff, TagChange } from "../api";
 import { Link } from "react-router";
 import { contactLabel } from "../format";
-import { Icon, RelativeTime, type IconName } from "../ui";
+import { cx, Icon, RelativeTime, type IconName } from "../ui";
 
 const fieldNames: Record<string, string> = {
   name: "name",
@@ -101,13 +101,13 @@ function Entry({ a, showContact }: { a: Activity; showContact?: boolean }) {
   const k = kinds[a.kind] as Kind<ActivityKind> | undefined;
   return (
     <li className="relative flex gap-3">
-      <span className="z-[1] grid size-6 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted">
-        <Icon name={k?.icon ?? "alert"} className="size-3" />
+      <span className={cx("z-[1] grid size-7 shrink-0 place-items-center rounded-full ring-4 ring-surface", a.kind === "signed_up" ? "bg-success-soft text-success" : a.kind === "enriched" ? "bg-accent-soft text-accent-fg" : "border border-line bg-header text-muted")}>
+        <Icon name={k?.icon ?? "alert"} className="size-3.5" />
       </span>
-      <p className="min-w-0 flex-1 pt-0.5 text-sm leading-5 [overflow-wrap:anywhere]">
+      <p className="min-w-0 flex-1 pt-1 text-ui leading-5 text-muted [overflow-wrap:anywhere] [&_b]:font-medium [&_b]:text-fg">
         {showContact && a.contact && (
           <>
-            <Link to={`/contacts/${a.contact.id}`} className="text-muted hover:text-fg hover:underline">
+            <Link to={`/contacts/${a.contact.id}`} className="font-medium text-fg underline decoration-line-hover underline-offset-3 hover:decoration-fg">
               {contactLabel(a.contact)}
             </Link>
             <span className="mx-1.5 text-faint" aria-hidden="true">
@@ -117,12 +117,12 @@ function Entry({ a, showContact }: { a: Activity; showContact?: boolean }) {
         )}
         {k?.byline !== false && (
           <>
-            <span className="font-medium">{a.actor.label || a.actor.id}</span>
+            <span className="font-medium text-fg">{a.actor.label || a.actor.id}</span>
             {a.actor.kind === "api_key" && <span className="ml-1 text-xs text-faint">(API key)</span>}{" "}
           </>
         )}
         {k ? (k.text as (d: unknown) => ReactNode)(a.data) : a.kind.replaceAll("_", " ")}
-        <RelativeTime iso={a.occurred_at} className="ml-2 text-xs text-faint" />
+        <RelativeTime iso={a.occurred_at} className="text-xs whitespace-nowrap text-faint max-sm:block sm:ml-2" />
       </p>
     </li>
   );
@@ -132,7 +132,7 @@ function Entry({ a, showContact }: { a: Activity; showContact?: boolean }) {
 export function Timeline({ items, showContact }: { items: Activity[]; showContact?: boolean }) {
   if (items.length === 0) return <p className="text-sm text-faint">Nothing yet.</p>;
   return (
-    <ol className="relative space-y-4 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-px before:bg-line">
+    <ol className="relative space-y-3 before:absolute before:top-2 before:bottom-2 before:left-[13px] before:w-px before:bg-line">
       {items.map((a) => (
         <Entry key={a.id} a={a} showContact={showContact} />
       ))}

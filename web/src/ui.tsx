@@ -6,10 +6,21 @@ import { absoluteTime, initials, relativeTime } from "./format";
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
 const paths = {
+  panel: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M10 4v16" /></>,
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  list: <path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7.5 3v4m9-4v4M3 10h18" /></>,
+  person: <><circle cx="12" cy="7" r="4" /><path d="M4 21v-1.5A5.5 5.5 0 0 1 9.5 14h5a5.5 5.5 0 0 1 5.5 5.5V21" /></>,
+  location: <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+  arrowDown: <path d="M12 4v16m-6-6 6 6 6-6" />,
+  arrowRight: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  code: <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />,
+  hash: <path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17" />,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
   users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
   building: <><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01" /></>,
-  settings: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
+  settings: <><path d="M9 4.3 10 2h4l1 2.3 2.1 1.2 2.5-.3 2 3.6-1.5 2v2.4l1.5 2-2 3.6-2.5-.3-2.1 1.2-1 2.3h-4l-1-2.3-2.1-1.2-2.5.3-2-3.6 1.5-2v-2.4l-1.5-2 2-3.6 2.5.3z" /><circle cx="12" cy="12" r="3.5" /></>,
   pin: <><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></>,
   reset: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></>,
   copy: <><rect x="8" y="8" width="14" height="14" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></>,
@@ -64,7 +75,7 @@ export function Icon({ name, className = "size-4" }: { name: IconName; className
 const buttonStyles = {
   primary:
     "border-transparent bg-primary text-primary-fg shadow-button hover:bg-primary-hover disabled:bg-subtle disabled:text-faint disabled:shadow-none",
-  secondary: "border-line-strong bg-surface text-fg hover:border-line-hover hover:bg-subtle disabled:text-faint",
+  secondary: "border-line-strong bg-surface text-fg shadow-raised hover:border-line-hover hover:bg-header disabled:text-faint",
   ghost: "border-transparent text-muted hover:bg-subtle hover:text-fg disabled:text-faint",
   danger: "border-line-strong bg-surface text-danger hover:bg-danger-soft disabled:opacity-60",
 };
@@ -73,8 +84,8 @@ type ButtonLook = { variant?: keyof typeof buttonStyles; size?: "sm" | "md" };
 
 export function buttonClass({ variant = "secondary", size = "md" }: ButtonLook = {}) {
   return cx(
-    "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control border font-medium whitespace-nowrap transition-colors active:translate-y-px disabled:pointer-events-none",
-    size === "sm" ? "h-7 px-2 text-xs" : "h-8 px-3 text-sm",
+    "ui-button active:translate-y-px disabled:pointer-events-none",
+    size === "sm" && "ui-button-small",
     buttonStyles[variant],
   );
 }
@@ -83,19 +94,15 @@ export function Button({ variant, size, className, ...props }: ButtonHTMLAttribu
   return <button type="button" {...props} className={cx(buttonClass({ variant, size }), className)} />;
 }
 
-export function Logo({ className = "size-6 text-xs" }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={cx("grid shrink-0 place-items-center rounded-control bg-primary font-bold text-primary-fg", className)}>
-      K
-    </span>
-  );
+export function Logo({ className = "size-9" }: { className?: string }) {
+  return <img src="/keyring.svg" alt="" className={cx("shrink-0", className)} />;
 }
 
 const fieldBase =
-  "h-8 min-w-0 rounded-control border border-line-strong bg-surface px-2.5 text-sm text-fg transition-colors placeholder:text-faint hover:border-line-hover focus:border-fg focus:ring-3 focus:ring-halo focus:outline-none focus-visible:outline-none disabled:opacity-60";
+  "h-9 min-w-0 rounded-control border border-line-strong bg-surface px-3 text-sm text-fg transition-colors placeholder:text-faint hover:border-line-hover focus:border-ring focus:ring-3 focus:ring-halo focus:outline-none focus-visible:outline-none disabled:opacity-60";
 export const inputClass = cx(fieldBase, "w-full");
 export const selectClass = cx(fieldBase, "select-chevron pr-7");
-export const labelClass = "mb-1.5 block text-xs font-medium text-muted";
+export const labelClass = "mb-1.5 block text-ui font-medium text-fg";
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -109,8 +116,8 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 
 /**
  * A destructive action that asks once, in place: the first click arms it, the
- * second runs it, and Escape or leaving disarms it. Both faces share one grid
- * cell, so arming never changes the button's width.
+ * second runs it, and Escape or leaving disarms it. On wide screens both
+ * labels share a grid cell to keep the width stable while confirming.
  */
 export function ConfirmButton({
   label,
@@ -145,10 +152,10 @@ export function ConfirmButton({
         }
       }}
       onClick={() => (armed ? (setArmed(false), onConfirm()) : setArmed(true))}
-      className={cx("grid", className)}
+      className={cx("inline-grid h-auto min-h-8 max-w-full py-1 whitespace-normal", className)}
     >
-      <span className={cx("col-start-1 row-start-1 flex items-center justify-center gap-1.5", armed && "invisible")}>{children}</span>
-      <span className={cx("col-start-1 row-start-1", !armed && "invisible")}>{confirmLabel}</span>
+      <span className={cx("col-start-1 row-start-1 flex items-center justify-center gap-1.5", armed && "invisible max-sm:hidden")}>{children}</span>
+      <span className={cx("col-start-1 row-start-1", !armed && "invisible max-sm:hidden")}>{confirmLabel}</span>
     </Button>
   );
 }
@@ -167,12 +174,12 @@ export function useCopy(): [boolean, (text: string) => void] {
   return [copied, copy];
 }
 
-export function CopyButton({ text, label = "Copy", className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, label = "Copy", className, iconOnly }: { text: string; label?: string; className?: string; iconOnly?: boolean }) {
   const [copied, copy] = useCopy();
   return (
-    <Button size="sm" variant="ghost" onClick={() => copy(text)} className={className} aria-label={copied ? "Copied" : label}>
+    <Button size="sm" variant="ghost" onClick={() => copy(text)} className={cx(iconOnly && "w-8 px-0", className)} title={iconOnly ? label : undefined} aria-label={copied ? "Copied" : label}>
       <Icon name={copied ? "check" : "copy"} className={cx("size-3.5", copied && "text-success")} />
-      <span aria-live="polite">{copied ? "Copied" : label}</span>
+      <span aria-live="polite" className={iconOnly ? "sr-only" : undefined}>{copied ? "Copied" : label}</span>
     </Button>
   );
 }
@@ -213,12 +220,23 @@ export function CodeBlock({ code, label }: { code: string; label?: string }) {
   );
 }
 
+// A record keeps the same ink and paper colours wherever it appears.
+const papers = [
+  "bg-[#ffe6d6] text-[#9e411c] dark:bg-[#552f22] dark:text-[#ffbf98]",
+  "bg-[#dcefe6] text-[#1b6b4b] dark:bg-[#1c4435] dark:text-[#a0e6c2]",
+  "bg-[#eae5fc] text-[#6544ac] dark:bg-[#3b3156] dark:text-[#cbbafa]",
+  "bg-[#dceafa] text-[#285b92] dark:bg-[#223e5b] dark:text-[#a3d1ff]",
+  "bg-[#f9e1e9] text-[#9c395e] dark:bg-[#502737] dark:text-[#f5abc2]",
+  "bg-[#faedc9] text-[#865517] dark:bg-[#493a1e] dark:text-[#f9da8b]",
+];
+
 function Initials({ label, size, className }: { label: string; size: number; className?: string }) {
+  const index = Array.from(label).reduce((n, c) => (n * 31 + c.charCodeAt(0)) % papers.length, 0);
   return (
     <span
       aria-hidden="true"
-      className={cx("inline-flex shrink-0 items-center justify-center bg-subtle font-medium tracking-normal text-muted ring-1 ring-line ring-inset select-none", className)}
-      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)) }}
+      className={cx("inline-flex shrink-0 items-center justify-center font-semibold tracking-tight ring-1 ring-black/4 ring-inset select-none", papers[index], className)}
+      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
     >
       {initials(label)}
     </span>
@@ -329,7 +347,7 @@ function LogoTile({ choice, label, size }: { choice: LogoChoice | null; label: s
 
 const tones = {
   neutral: "bg-subtle text-muted",
-  outline: "border border-line-strong text-muted",
+  outline: "border border-line bg-header text-muted",
   success: "bg-success-soft text-success",
   warn: "bg-warn-soft text-warn",
   danger: "bg-danger-soft text-danger",
@@ -355,11 +373,11 @@ export function Badge({
   return (
     <span
       title={title}
-      className={cx("inline-flex h-5 max-w-full items-center gap-1 rounded-control px-1.5 text-xs font-medium whitespace-nowrap", onRemove && "pr-0.5", tones[tone], className)}
+      className={cx("inline-flex h-[1.375rem] max-w-full items-center gap-1 rounded-inner px-1.5 text-xs font-medium whitespace-nowrap", onRemove && "pr-0.5 pointer-coarse:h-8 pointer-coarse:pl-2.5", tones[tone], className)}
     >
       {children}
       {onRemove && (
-        <button type="button" aria-label={removeLabel} onClick={onRemove} className="grid size-4 shrink-0 place-items-center rounded-inner transition-colors hover:bg-subtle-strong hover:text-fg">
+        <button type="button" aria-label={removeLabel} onClick={onRemove} className="grid size-4 shrink-0 place-items-center rounded-inner transition-colors hover:bg-subtle-strong hover:text-fg pointer-coarse:size-7">
           <Icon name="x" className="size-3" />
         </button>
       )}
@@ -380,10 +398,18 @@ export const enrichmentStates: Record<JobState, { label: string; tone: Tone; hel
  * records say nothing, and so does a queued record while enrichment is off or
  * paused: the app shell says that once, for every record.
  */
-export function EnrichmentBadge({ state, status }: { state: JobState; status: Status | undefined }) {
+export function EnrichmentBadge({ state, status, compact }: { state: JobState; status: Status | undefined; compact?: boolean }) {
   if (state === "done") return null;
   if (state === "pending" && (!status?.enrichment_enabled || status.enrichment_halt)) return null;
   const s = enrichmentStates[state];
+  if (compact) {
+    return (
+      <span title={`${s.label}. ${s.help}`} className={cx("grid size-6 shrink-0 place-items-center rounded-full", tones[s.tone])}>
+        <Icon name={state === "failed" ? "alert" : state === "pending" ? "clock" : "sparkles"} className="size-3.5" />
+        <span className="sr-only">{s.label}</span>
+      </span>
+    );
+  }
   return (
     <Badge tone={s.tone} title={s.help}>
       {state === "running" && <span className="size-1.5 animate-pulse rounded-full bg-current" />}
@@ -413,8 +439,8 @@ export function ListSkeleton({ rows = 8, square }: { rows?: number; square?: boo
   return (
     <div role="status" aria-label="Loading" className="divide-y divide-line border-b border-line">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex h-14 items-center gap-3 px-4 md:h-12 md:px-5" style={{ opacity: 1 - i * 0.1 }}>
-          <Skeleton className={cx("size-7 shrink-0", square ? "rounded-control" : "rounded-full")} />
+        <div key={i} className="flex h-20 items-center gap-3 px-4 md:h-16 md:px-7" style={{ opacity: 1 - i * 0.1 }}>
+          <Skeleton className={cx("size-9 shrink-0", square ? "rounded-control" : "rounded-full")} />
           <div className="min-w-0 flex-1 space-y-1.5">
             <Skeleton className="h-3 w-40 max-w-[60%]" />
             <Skeleton className="h-2.5 w-28 max-w-[40%]" />
@@ -431,7 +457,7 @@ export function ListSkeleton({ rows = 8, square }: { rows?: number; square?: boo
 export function ProgressBar({ active }: { active: boolean }) {
   return (
     <span aria-hidden="true" className={cx("pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden transition-opacity duration-300", active ? "opacity-100 delay-150" : "opacity-0")}>
-      <span className="block h-full w-2/5 animate-[progress_1.1s_ease-in-out_infinite] bg-fg/50" />
+      <span className="block h-full w-2/5 animate-[progress_1.1s_ease-in-out_infinite] bg-accent" />
     </span>
   );
 }
@@ -494,8 +520,8 @@ export function ShortcutsHelp({ shortcuts }: { shortcuts: Shortcut[] }) {
   return (
     <>
       <span className="hidden md:contents">
-        <Button variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" className="w-7 px-0">
-          <Icon name="keyboard" className="size-4" />
+        <Button variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" className="w-8 px-0">
+          <Icon name="keyboard" className="size-[18px]" />
         </Button>
       </span>
       <Dialog open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts">
@@ -571,9 +597,9 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
     >
       {opening > 0 && (
         <div key={opening} className="flex max-h-[calc(100dvh-2rem)] flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line py-2.5 pr-2.5 pl-4">
-            <h2 className="min-w-0 truncate text-base font-semibold">{title}</h2>
-            <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close" className="w-7 px-0">
+          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
+            <h2 className="min-w-0 truncate text-lg font-semibold" title={title}>{title}</h2>
+            <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close" className="w-8 px-0">
               <Icon name="x" />
             </Button>
           </div>
@@ -585,22 +611,22 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
 }
 
 export function DialogBody({ children }: { children: ReactNode }) {
-  return <div className="relative min-h-0 overflow-auto p-4">{children}</div>;
+  return <div className="relative min-h-0 overflow-auto p-5">{children}</div>;
 }
 
 export function DialogFooter({ children }: { children: ReactNode }) {
-  return <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-bg px-4 py-3">{children}</div>;
+  return <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-header px-5 py-3.5">{children}</div>;
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-surface border border-line bg-surface", className)}>{children}</section>;
+  return <section className={cx("rounded-surface border border-line bg-surface shadow-raised", className)}>{children}</section>;
 }
 
 export function EmptyState({ icon, title, children, action }: { icon?: IconName; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-surface border border-dashed border-line-strong px-4 py-10 text-center">
-      {icon && <Icon name={icon} className="mb-1 size-5 text-faint" />}
-      <p className="text-base font-semibold">{title}</p>
+    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center [overflow-wrap:anywhere]">
+      {icon && <span className="mb-2 grid size-12 place-items-center rounded-overlay border border-line bg-header text-muted shadow-raised"><Icon name={icon} className="size-5" /></span>}
+      <p className="text-lg font-semibold">{title}</p>
       {children && <p className="max-w-sm text-sm text-balance text-muted">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -610,31 +636,39 @@ export function EmptyState({ icon, title, children, action }: { icon?: IconName;
 /** Set by the app shell on phones, where the page header carries the menu button. */
 export const NavMenu = createContext<(() => void) | null>(null);
 
-export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
+/** Give open tabs and browser history the same label as the current page. */
+export function usePageTitle(title: string) {
+  useEffect(() => {
+    document.title = title.endsWith("Keyring") ? title : `${title} · Keyring`;
+    return () => { document.title = "Keyring"; };
+  }, [title]);
+}
+
+export function PageHeader({ title, children, compact }: { title: ReactNode; children?: ReactNode; compact?: boolean }) {
   const openNav = useContext(NavMenu);
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-3 md:px-5">
+    <header className={cx("flex shrink-0 items-center gap-2 px-4 md:gap-3 md:px-7", compact ? "h-15 border-b border-line" : "h-17 md:h-20")}>
       {openNav && (
-        <Button variant="ghost" size="sm" onClick={openNav} aria-label="Open menu" className="-ml-1 w-8 px-0">
-          <Icon name="menu" />
+        <Button variant="ghost" onClick={openNav} aria-label="Open menu" className="-ml-2 w-9 px-0">
+          <Icon name="menu" className="size-5" />
         </Button>
       )}
-      <h1 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h1>
-      {children && <div className="flex shrink-0 items-center gap-1.5">{children}</div>}
+      <h1 className={cx("min-w-0 flex-1 truncate", compact ? "text-sm font-medium" : "text-xl font-semibold md:text-3xl")}>{title}</h1>
+      {children && <div className="flex shrink-0 items-center gap-1 md:gap-2">{children}</div>}
     </header>
   );
 }
 
 export function Crumbs({ parent, to, current }: { parent: string; to: string; current: string }) {
+  usePageTitle(current || parent);
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <Link to={to} className="shrink-0 font-normal text-muted transition-colors hover:text-fg">
+        <Link to={to} className="flex shrink-0 items-center gap-1 font-normal text-muted transition-colors hover:text-fg pointer-coarse:min-h-11">
+          <Icon name="left" className="hidden size-3.5 max-[380px]:block" />
         {parent}
       </Link>
-      <span className="text-faint" aria-hidden="true">
-        /
-      </span>
-      <span className="min-w-0 truncate" aria-current="page">
+        <Icon name="right" className="size-3.5 text-faint max-[380px]:hidden" />
+        <span className="min-w-0 truncate max-[380px]:sr-only" aria-current="page">
         {current}
       </span>
     </span>
@@ -678,9 +712,13 @@ export function useEscapeTo(path: string) {
   }, []);
 }
 
+export const quickFindModifier = navigator.platform.includes("Mac") ? "⌘" : "Ctrl";
+
 /** The shortcuts every list page shares (see useRowNav). */
 export const listShortcuts = (noun: string): Shortcut[] => [
-  { keys: ["/"], label: "Search" },
+  { keys: [quickFindModifier, "K"], label: "Quick find" },
+  { keys: ["/"], label: "Search this list" },
+  { keys: ["←", "↑", "↓", "→"], label: "Move in grid view" },
   { keys: ["j", "k"], label: "Move down and up" },
   { keys: ["↵"], label: `Open the ${noun}` },
   { keys: ["Esc"], label: "Back to the list" },

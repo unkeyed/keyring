@@ -91,7 +91,7 @@ export function Account() {
   return (
     <>
       <SettingsHeader title="Account">
-        How you sign in to Keyring. A passkey or a connected login signs you in on its own. A password always needs a second step.
+        Manage your sign-in methods, two-factor authentication and active sessions.
       </SettingsHeader>
       <div className="space-y-3 empty:hidden">
         <UrlNotice providers={providers} />
@@ -121,14 +121,16 @@ function SingleMethodWarning({ a }: { a: AccountData }) {
   const methods = a.passkeys.length + a.identities.length + (a.password && a.totp ? 1 : 0);
   if (methods > 1) return null;
   return (
-    <Card className="flex items-start gap-2 border-warn p-3">
-      <Icon name="key" className="mt-0.5 size-4 shrink-0 text-warn" />
-      <p className="min-w-0 flex-1 text-sm">
-        You have one way to sign in. If you lose it, only someone who can run commands on Keyring&apos;s server can let you back in with{" "}
-        <code className="font-mono text-xs">keyring recover</code>. Add a second passkey below, such as your phone or a security key
-        {a.identities.length === 0 ? ", or connect a login" : ""}.
-      </p>
-    </Card>
+    <aside className="flex items-start gap-3 rounded-surface border border-warn/15 bg-warn-soft p-4 text-warn">
+      <Icon name="key" className="mt-0.5 size-4" />
+      <div>
+        <h3 className="font-semibold">Add a backup sign-in method</h3>
+        <p className="mt-1 text-ui leading-5">
+          Add a passkey on another device{a.identities.length === 0 ? " or connect a login" : ""}.
+          If you lose your only way to sign in, someone with server access will need to run <code className="font-mono text-xs">keyring recover</code>.
+        </p>
+      </div>
+    </aside>
   );
 }
 

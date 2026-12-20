@@ -10,8 +10,7 @@ export function Enrichment() {
   return (
     <>
       <SettingsHeader title="Enrichment">
-        Keyring looks up people and companies on context.dev: job titles, locations, company logos, sizes and industries. Free-mail addresses like Gmail are
-        skipped. Fields a person edited are never overwritten.
+        Fill in job titles, locations and company details with context.dev. Keyring skips free email domains like Gmail and keeps any edits you make.
       </SettingsHeader>
       {status.isPending && <PageSpinner />}
       <ErrorNote error={status.error} />
@@ -41,10 +40,14 @@ export function Enrichment() {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 rounded-surface border border-line bg-surface p-4 text-sm">
-              <span className={cx("size-2 shrink-0 rounded-full", s.enrichment_enabled ? "bg-success" : "bg-faint")} />
-              <span className="font-medium">{s.enrichment_enabled ? "On." : "Off."}</span>
-              <span className="text-muted">{s.enrichment_enabled ? "New sign-ups are looked up within seconds." : "Records queue up and are enriched once a key is set."}</span>
+            <div className="flex items-center gap-3 rounded-surface border border-line bg-header p-4">
+              <span className={cx("grid size-10 shrink-0 place-items-center rounded-surface", s.enrichment_enabled ? "bg-success-soft text-success" : "border border-line bg-surface text-muted")}>
+                <Icon name="sparkles" className="size-5" />
+              </span>
+              <div>
+                <p className="font-semibold">{s.enrichment_enabled ? "Enrichment is on" : "Enrichment is off"}</p>
+                <p className="mt-0.5 text-ui text-muted">{s.enrichment_enabled ? "New sign-ups are looked up within seconds." : "Queued records will be enriched when you add a key."}</p>
+              </div>
             </div>
           )}
           {s.enrichment_enabled && (
@@ -57,18 +60,18 @@ export function Enrichment() {
 
           <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-surface border border-line bg-line sm:grid-cols-5">
             {jobStates.map((j) => (
-              <div key={j} className="bg-surface px-4 py-3 last:col-span-2 sm:last:col-span-1">
-                <div className="truncate text-xs text-muted" title={enrichmentStates[j].help}>
-                  {enrichmentStates[j].label}
+              <div key={j} className="bg-surface p-4 last:col-span-2 sm:last:col-span-1">
+                <div className="text-xs text-muted" title={enrichmentStates[j].help}>
+                  {j === "failed" ? "Failed" : j === "skipped" ? "Skipped" : enrichmentStates[j].label}
                 </div>
-                <div className="mt-0.5 text-lg font-semibold tabular-nums">{(s.jobs?.[j] ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-2xl font-semibold tabular-nums">{(s.jobs?.[j] ?? 0).toLocaleString()}</div>
               </div>
             ))}
           </div>
 
           {(!s.enrichment_enabled || s.enrichment_halt) && (
             <section className="mt-8 space-y-3 text-sm">
-              <SettingsSubhead className="mb-0">{s.enrichment_enabled ? "Replace the key" : "Turn it on"}</SettingsSubhead>
+              <SettingsSubhead className="mb-0">{s.enrichment_enabled ? "Replace the key" : "Turn on enrichment"}</SettingsSubhead>
               <ol className="list-decimal space-y-2 pl-5 text-muted">
                 <li>
                   Create an API key at{" "}
@@ -78,10 +81,9 @@ export function Enrichment() {
                   .
                 </li>
                 <li>
-                  Set it as <code className="font-mono text-fg">CONTEXT_DEV_API_KEY</code> on this deployment. On Unkey that is an environment variable on
-                  the project; with Docker Compose, add it to <code className="font-mono text-fg">.env</code>.
+                  Set <code className="font-mono text-fg">CONTEXT_DEV_API_KEY</code> in your Unkey project’s environment variables or in your Docker Compose <code className="font-mono text-fg">.env</code> file.
                 </li>
-                <li>Restart Keyring. Everything queued is enriched right away.</li>
+                <li>Restart Keyring to start processing the queue.</li>
               </ol>
               <CodeBlock code="CONTEXT_DEV_API_KEY=ctx_..." />
             </section>
