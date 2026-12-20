@@ -6,7 +6,7 @@ Better Auth runs inside your app and has no webhooks of its own. This plugin hoo
 
 ## Setup
 
-1. In Keyring, open **Settings > Providers > Better Auth** and click **Connect**. Copy the webhook URL and the secret it shows (the secret starts with `whsec_`).
+1. In **Settings → Providers**, choose **Set up** next to **Better Auth**, then **Generate signing secret**. Copy the webhook URL and the `whsec_` secret. Keyring shows the secret only once.
 2. Install the plugin:
 
    ```sh
@@ -32,7 +32,7 @@ Better Auth runs inside your app and has no webhooks of its own. This plugin hoo
 
 4. Set `KEYRING_SECRET` in your app's environment and redeploy.
 
-Sign up a test user. Settings in Keyring shows "last delivery" within a few seconds.
+Sign up a test user and check **Last delivery** under **Settings → Providers** in Keyring.
 
 ## What it sends
 

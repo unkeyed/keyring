@@ -16,7 +16,7 @@ The generic OIDC provider works with any issuer that publishes `/.well-known/ope
 
 ## Register the callback URL
 
-Each provider redirects back to `PUBLIC_URL/auth/oauth/<provider>/callback`, where `<provider>` is `google`, `github`, or `oidc`. Register that exact URL at the provider. **Settings > Team** shows it for every configured provider.
+Each provider redirects back to `PUBLIC_URL/auth/oauth/<provider>/callback`, where `<provider>` is `google`, `github`, or `oidc`. Register that exact URL at the provider. **Settings → Team** shows it for every configured provider.
 
 | Provider | Where to create the client | Scopes Keyring asks for |
 |---|---|---|
@@ -32,10 +32,10 @@ A provider sign-in never creates an account for a stranger. Keyring applies thes
 2. Otherwise the provider must have verified the email address. For OIDC and Google that is the `email_verified` claim. For GitHub it is the primary address, and only when GitHub marks it verified.
 3. A teammate with that email gets the provider account linked and is signed in. If the teammate has a passkey or an authenticator app, Keyring first asks for one of them, and links the account only after it passes. A verified address proves the provider account can read that mail, not that it belongs to the teammate. For a Google account whose address is at a domain in `ALLOWED_EMAIL_DOMAINS`, the `hd` claim must name that domain here too.
 4. A pending invite for that email is accepted.
-5. An address at a domain in `ALLOWED_EMAIL_DOMAINS` joins the team, but only through a provider that proves the person belongs to the organization. For Google, the Workspace domain in the `hd` claim must match, so a personal Google account with that address does not qualify. The OIDC issuer qualifies, since you chose it. GitHub never does: a personal GitHub account keeps a verified company address after its owner leaves the company. A GitHub user at an allowed domain needs an invite, or can link GitHub in **Settings > Account** after signing in another way.
+5. An address at a domain in `ALLOWED_EMAIL_DOMAINS` joins the team, but only through a provider that proves the person belongs to the organization. For Google, the Workspace domain in the `hd` claim must match, so a personal Google account with that address does not qualify. The OIDC issuer qualifies, since you chose it. GitHub never does: a personal GitHub account keeps a verified company address after its owner leaves the company. A GitHub user at an allowed domain needs an invite, or can link GitHub in **Settings → Account** after signing in another way.
 6. Anyone else is turned away with a message to ask for an invite.
 
-An issuer that sends no `email_verified` claim, such as Microsoft Entra ID by default, cannot match a teammate by email. Teammates can still connect that provider in **Settings > Account** after they sign in another way, and rule 1 then signs them in.
+An issuer that sends no `email_verified` claim, such as Microsoft Entra ID by default, cannot match a teammate by email. Teammates can still connect that provider in **Settings → Account** after they sign in another way, and rule 1 then signs them in.
 
 ## Sign in through Better Auth
 
@@ -57,7 +57,7 @@ Keyring matches a Better Auth user to a teammate by email only when the ID token
 
 ## Two-factor and recovery codes
 
-Each person can set up an authenticator app in **Settings > Account**. Keyring shows a QR code and the key to type by hand, and turns the app on once it sees a valid code. It then shows 10 recovery codes once. Each recovery code works one time in place of an app code.
+Each person can set up an authenticator app in **Settings → Account**. Keyring shows a QR code and the key to type by hand, and turns the app on once it sees a valid code. It then shows 10 recovery codes once. Each recovery code works one time in place of an app code.
 
 With an app set up, a provider sign-in and a password sign-in both ask for a code. A passkey sign-in does not, because the passkey already checked the person.
 
@@ -65,11 +65,11 @@ Codes follow RFC 6238: SHA-1, 6 digits, 30-second steps. Keyring accepts the cod
 
 ## Passwords
 
-With `PASSWORD_LOGIN=true`, a person who has a passkey or an authenticator app can set a password in **Settings > Account**. After the password, Keyring always asks for an app code, a recovery code, or a passkey. A person with neither cannot sign in with a password.
+With `PASSWORD_LOGIN=true`, a person who has a passkey or an authenticator app can set a password in **Settings → Account**. After the password, Keyring always asks for an app code, a recovery code, or a passkey. A person with neither cannot sign in with a password.
 
 ## Change sign-in methods
 
-Adding or removing a passkey, the authenticator app, a password, or a provider login needs a sign-in within the last 15 minutes. So do creating an API key, inviting or removing a teammate, and connecting or disconnecting a webhook provider. After that, **Settings > Account** asks the person to confirm with a passkey or an app code. A person with neither confirms through a linked provider, which Keyring asks to check them again (`prompt=login`). Linking and confirming through a provider work only when started from Keyring's own pages.
+Adding or removing a passkey, the authenticator app, a password, or a provider login needs a sign-in within the last 15 minutes. So do creating an API key, inviting or removing a teammate, and connecting or disconnecting a webhook provider. After that, **Settings → Account** asks the person to confirm with a passkey or an app code. A person with neither confirms through a linked provider, which Keyring asks to check them again (`prompt=login`). Linking and confirming through a provider work only when started from Keyring's own pages.
 
 Keyring refuses to remove a person's last way to sign in. A passkey and a linked login at a configured provider each count. A password counts only with an authenticator app and `PASSWORD_LOGIN=true`.
 
@@ -77,9 +77,9 @@ When a person changes or removes a password, turns the app on or off, or removes
 
 ## Sessions
 
-**Settings > Account** lists each signed-in browser with its device, how it signed in, when it signed in, and when it was last used. A person can sign out any of them.
+**Settings → Account** lists each signed-in browser with its device, how it signed in, when it signed in, and when it was last used. A person can sign out any of them.
 
-A session ends after 30 days without use. Removing a teammate in **Settings > Team** deletes their sessions, passkeys, and provider logins, and revokes the API keys they created. With Unkey keys, Keyring finds a person's keys through the `created_by` metadata it writes when it creates a key, so a key created before that metadata existed stays until someone revokes it in **Settings > API keys**. The last person on the team cannot be removed. With `ALLOWED_EMAIL_DOMAINS` set, a removed person whose address is at one of those domains can join again through Google Workspace or your OIDC issuer, so take them out of your identity provider too.
+A session ends after 30 days without use. Removing a teammate in **Settings → Team** deletes their sessions, passkeys, and provider logins, and revokes the API keys they created. With Unkey keys, Keyring finds a person's keys through the `created_by` metadata it writes when it creates a key, so a key created before that metadata existed stays until someone revokes it in **Settings → API keys**. The last person on the team cannot be removed. With `ALLOWED_EMAIL_DOMAINS` set, a removed person whose address is at one of those domains can join again through Google Workspace or your OIDC issuer, so take them out of your identity provider too.
 
 Over `https`, the session cookie is named `__Host-keyring_session`. Browsers accept a `__Host-` cookie only from Keyring's exact host, so another site on a sibling subdomain cannot plant a session. The cookies that hold a sign-in in progress carry the same prefix. An upgrade to a version that sets these names signs everyone out once.
 
@@ -113,6 +113,6 @@ Someone who lost every way to sign in, such as their only passkey, cannot recove
 keyring recover ada@example.com
 ```
 
-The link opens the setup page, which asks for the account's email and registers a new passkey. It works once and expires after an hour. Using it signs the account out of every other session, and keeps its other passkeys and logins. Remove the lost passkey afterwards under **Settings > Account**. [Self-host Keyring](self-hosting.md#recover-a-locked-out-account) shows how to run the command.
+The link opens the setup page, which asks for the account's email and registers a new passkey. It works once and expires after an hour. Using it signs the account out of every other session, and keeps its other passkeys and logins. Remove the lost passkey afterwards under **Settings → Account**. [Self-host Keyring](self-hosting.md#recover-a-locked-out-account) shows how to run the command.
 
-**Settings > Account** warns while an account has only one way to sign in. Add a second passkey, such as a phone or a security key, so losing one device does not lock you out.
+**Settings → Account** warns while an account has only one way to sign in. Add a second passkey, such as a phone or a security key, so losing one device does not lock you out.

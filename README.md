@@ -93,6 +93,8 @@ Press <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>Ctrl</kbd> + <kbd>K</kbd> to find a 
   <img src=".github/images/profile.png" alt="Maya Reyes at Northwind with a teammate’s note and a timeline of her sign-up and stage change" />
 </picture>
 
+The [workspace guide](https://kyring.dev/docs/workspace) covers filters, notes, keyboard shortcuts, and working on a phone.
+
 [Optional enrichment](https://kyring.dev/docs/configuration#context_dev_api_key) uses context.dev to look up job titles, locations, and company details. Fields your team edits take precedence over automatic updates.
 
 ## Connect an agent

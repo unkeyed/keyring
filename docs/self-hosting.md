@@ -125,4 +125,4 @@ DATABASE_URL='postgres://...' PUBLIC_URL=https://crm.example.com keyring recover
 
 With Docker, run `docker run --rm -e DATABASE_URL=... -e PUBLIC_URL=... ghcr.io/unkeyed/keyring recover ada@example.com`. The command prints a link that works once, for an hour. Opening it registers a new passkey for that account and signs it out everywhere else. Only someone with the database credentials can run it, and they can change every account anyway.
 
-To avoid needing it, give every account two ways to sign in, such as a passkey on a laptop and one on a phone. **Settings > Account** warns while an account has only one.
+To avoid needing it, give every account two ways to sign in, such as a passkey on a laptop and one on a phone. **Settings → Account** warns while an account has only one.

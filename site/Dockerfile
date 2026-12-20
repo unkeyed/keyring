@@ -7,6 +7,8 @@ COPY site/package.json site/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY site/ ./
 COPY docs/ /repo/docs/
+# The docs and error page use the same key tag as the workspace.
+COPY web/public/keyring.webp /repo/web/public/keyring.webp
 RUN npm run build
 
 FROM node:24-alpine

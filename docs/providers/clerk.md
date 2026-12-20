@@ -2,12 +2,12 @@
 
 Clerk sends webhooks through Svix, signed with the Standard Webhooks scheme. Setup is one endpoint and one pasted secret.
 
-1. In Keyring, open **Settings > Providers > Clerk** and copy the webhook URL (`https://<your-keyring-host>/webhooks/clerk`).
+1. In Keyring, open **Settings → Providers**, choose **Set up** next to **Clerk**, and copy the webhook URL (`https://<your-keyring-host>/webhooks/clerk`).
 2. In the [Clerk Dashboard](https://dashboard.clerk.com), pick your application and instance (Development or Production), open **Webhooks**, and click **Add Endpoint**.
 3. Set **Endpoint URL** to the URL from step 1.
 4. Under **Subscribe to events**, select `user.created`, `user.updated` and `user.deleted`, then click **Create**.
-5. On the endpoint's page, reveal the **Signing Secret** (it starts with `whsec_`), copy it, and paste it into Keyring.
-6. Use the endpoint's **Testing** tab to send a `user.created` example. Keyring's Settings page shows the delivery within a few seconds.
+5. On the endpoint's page, reveal the **Signing Secret** (it starts with `whsec_`). Paste it into **Signing secret from Clerk** in Keyring and choose **Connect**.
+6. Use the endpoint's **Testing** tab to send a `user.created` example. Check **Last delivery** under **Settings → Providers** in Keyring.
 
 Development and Production instances have separate webhooks. Repeat these steps for Production when you go live.
 

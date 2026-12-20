@@ -4,10 +4,10 @@ Supabase Auth has no sign-up webhook, so Keyring gives you a SQL snippet that ad
 
 ## Setup
 
-1. In Keyring, open **Settings > Providers > Supabase Auth** and click **Connect**. Keyring shows the SQL below with your webhook URL and secret already filled in. Copy it from there.
+1. In **Settings → Providers**, choose **Set up** next to **Supabase Auth**, then **Generate signing secret**. Copy the SQL from Keyring while the secret is visible. It includes your webhook URL and secret.
 2. In the [Supabase Dashboard](https://supabase.com/dashboard), open your project's **SQL Editor** and click **New query**.
 3. Paste the SQL and click **Run**.
-4. Sign up a test user. Keyring's Settings page shows the delivery within a few seconds.
+4. Sign up a test user and check **Last delivery** under **Settings → Providers** in Keyring.
 
 If you copy the SQL from this page instead, replace `{{webhook_url}}` (`https://<your-keyring-host>/webhooks/supabase`) and both copies of `{{secret}}`.
 

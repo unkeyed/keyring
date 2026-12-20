@@ -2,11 +2,12 @@
 
 WorkOS sends signed webhooks, so setup is one endpoint and one pasted secret.
 
-1. In Keyring, open **Settings > Providers > WorkOS AuthKit** and copy the webhook URL (`https://<your-keyring-host>/webhooks/workos`).
+1. In Keyring, open **Settings → Providers**, choose **Set up** next to **WorkOS AuthKit**, and copy the webhook URL (`https://<your-keyring-host>/webhooks/workos`).
 2. In the [WorkOS Dashboard](https://dashboard.workos.com), switch to the environment your app uses (Staging or Production) and open **Webhooks > Create Webhook**.
 3. Set **Endpoint URL** to the URL from step 1.
 4. Select `user.created`, `user.updated` and `user.deleted`, then click **Create**.
-5. On the webhook's page, reveal the **Secret**, copy it, and paste it into Keyring.
+5. On the webhook's page, reveal the **Secret**. Paste it into **Signing secret from WorkOS AuthKit** in Keyring and choose **Connect**.
+6. Sign up a test user and check **Last delivery** under **Settings → Providers** in Keyring.
 
 Each environment has its own webhooks and secrets. Repeat these steps for Production when you go live.
 

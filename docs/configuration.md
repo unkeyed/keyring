@@ -80,7 +80,7 @@ Generate the key once and store it with your other secrets:
 openssl rand -base64 32
 ```
 
-If you lose the key, Keyring cannot read those secrets and exits at start. Reconnect each provider under **Settings > Providers** with a fresh secret, and have each person set up their authenticator app again, after deleting the old rows with `DELETE FROM provider_connections; DELETE FROM totp;`.
+If you lose the key, Keyring cannot read those secrets and exits at start. Reconnect each provider under **Settings → Providers** with a fresh secret, and have each person set up their authenticator app again, after deleting the old rows with `DELETE FROM provider_connections; DELETE FROM totp;`.
 
 At every start, Keyring encrypts any secret still stored in plaintext from a version before encryption.
 
@@ -118,11 +118,11 @@ Companies enriched before an upgrade get the new details the next time they are 
 
 Without a key, enrichment jobs wait in the `pending` state. Set the key and restart Keyring, and the worker runs every waiting job.
 
-If context.dev rejects the key or the account (HTTP 401, 402, or 403), every replica pauses enrichment for 15 minutes. **Settings > Enrichment** shows the reason. A restart clears the pause.
+If context.dev rejects the key or the account (HTTP 401, 402, or 403), every replica pauses enrichment for 15 minutes. **Settings → Enrichment** shows the reason. A restart clears the pause.
 
 ## `ENRICHMENT_DAILY_LIMIT`
 
-Every lookup spends context.dev credits. The daily limit caps what a leaked API key, a misbehaving agent or a flood of sign-ups can spend. Once today's lookups reach it, jobs wait as pending until midnight UTC, and **Settings > Enrichment** says so. `GET /v1/status` reports `enrichment_calls_today` and `enrichment_daily_limit`.
+Every lookup spends context.dev credits. The daily limit caps what a leaked API key, a misbehaving agent or a flood of sign-ups can spend. Once today's lookups reach it, jobs wait as pending until midnight UTC, and **Settings → Enrichment** says so. `GET /v1/status` reports `enrichment_calls_today` and `enrichment_daily_limit`.
 
 Separately, each API key gets 30 enrichment requests before Keyring slows it down with `429 Too Many Requests`.
 

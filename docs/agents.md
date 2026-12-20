@@ -8,7 +8,7 @@ In the examples, replace `https://crm.example.com` with your Keyring URL, which 
 
 ## Connect an MCP client
 
-Keyring's MCP server uses the Streamable HTTP transport, without sessions, at `https://crm.example.com/mcp`. Add that URL to your client with no `Authorization` header. **Settings > Agents & MCP** shows the snippets with your URL filled in.
+Keyring's MCP server uses the Streamable HTTP transport, without sessions, at `https://crm.example.com/mcp`. Add that URL to your client with no `Authorization` header. **Settings → Agents & MCP** shows the snippets with your URL filled in.
 
 ### Claude Code
 
@@ -67,7 +67,7 @@ Any app can register with any name, so the consent page marks every app **Unveri
 
 ### Disconnect an app
 
-**Settings > Agents & MCP** lists every connected app, who approved it, and when it was last used. **Disconnect** stops its tokens at once. Keyring also ends a connection when:
+**Settings → Agents & MCP** lists every connected app, who approved it, and when it was last used. **Disconnect** stops its tokens at once. Keyring also ends a connection when:
 
 - the client signs out, through the revocation endpoint;
 - a refresh token is used twice, because then someone other than the client holds a copy;
@@ -81,11 +81,13 @@ Any app can register with any name, so the consent page marks every app **Unveri
 
 The REST API takes API keys.
 
-1. In Keyring, open **Settings > API keys**, or **REST API** under **Settings > Agents & MCP**.
+1. In Keyring, open **Settings → API keys**.
 2. Name the key after what uses it, for example `Signup backend`.
 3. Choose its access. **Read and edit** can read and change contacts, companies, notes, and tags, and can post sign-ups. **Read only** can call only `GET` routes, so it can read everything an agent needs for reporting but cannot change, delete, or enrich anything.
 4. Choose when it expires: in 30 days, 90 days, a year, or never. An expired key gets `401` and stays listed until you revoke it. Give a key an expiry unless something you cannot easily update relies on it.
-5. Create the key and copy it. Keyring shows it only once.
+5. Choose **Create key** and copy it. Keyring shows it only once.
+
+For a sign-up backend, **Settings → Agents & MCP** also has a **REST API** section. It creates a **Read and edit** key and fills it into example requests. Check the expiry before creating it. This form defaults to **Never expires**.
 
 Only a person logged in to the web UI can manage API keys, providers, teammates, and stages, so a leaked key cannot create more keys. A key can revoke itself, which suits an agent that finds its key in a log or a commit:
 

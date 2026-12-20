@@ -1,37 +1,132 @@
 ---
 import Base from "../../layouts/Base.astro";
-import DocsSidebar from "../../components/DocsSidebar.astro";
-import "../../styles/docs.css";
+import DocsSearch from "../../components/DocsSearch.astro";
+import GuideIcon from "../../components/GuideIcon.astro";
+import KeyTag from "../../components/KeyTag.astro";
+import Label from "../../components/Label.astro";
 import { allDocs, description, label } from "../../lib/docs";
-import { sections } from "../../lib/site";
+import { sections, summaries } from "../../lib/site";
 
 const docs = await allDocs();
 const byId = new Map(docs.map((d) => [d.id, d]));
-const intro = "Run Keyring yourself or on Unkey, connect your auth provider, and give your agents access.";
+const intro = "Run Keyring yourself or on Unkey, connect your auth provider, and give agents access to your CRM.";
 ---
-<Base title="Documentation · Keyring docs" description={intro} path="/docs/" type="article" markdown="/llms.txt" bodyClass="docs" docs>
-  <main class="wrap docs-layout">
-    <DocsSidebar docs={docs} />
-    <article class="docs-main">
-      <span class="eyebrow"><span class="glow"><i></i></span>Docs</span>
-      <div class="prose">
-        <h1>Documentation</h1>
-        <p class="lede-doc">{intro}</p>
+<Base title="Documentation · Keyring" description={intro} path="/docs/" markdown="/llms.txt" bodyClass="docs" docs>
+  <main id="top" class="wrap">
+    <div class="docs-intro">
+      <div>
+        <Label>Guides &amp; reference</Label>
+        <h1>Documentation<span>.</span></h1>
+        <p class="intro">{intro}</p>
+        <DocsSearch docs={docs} />
       </div>
-      {sections.map((s) => (
-        <>
-          <h2 class="index-title">{s.title}</h2>
-          <div class="index-grid">
-            {s.pages.map((id) => (
-              <a class="index-card" href={`/docs/${id}`}>
-                <span class="index-name">{label(byId.get(id)!)}</span>
-                <span class="index-desc">{description(byId.get(id)!)}</span>
-              </a>
-            ))}
-          </div>
-        </>
+      <KeyTag />
+    </div>
+
+    <div class="directory">
+      {sections.map((section) => (
+        <section>
+          <h2>{section.title}</h2>
+          <ul>
+            {section.pages.map((id) => {
+              const doc = byId.get(id)!;
+              return (
+                <li>
+                  <a href={`/docs/${id}`}>
+                    <span class="icon"><GuideIcon id={id} /></span>
+                    <span>
+                      <strong>{label(doc)}</strong>
+                      <span class="summary">{summaries[id] ?? description(doc)}</span>
+                    </span>
+                    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
-    </article>
-    <aside class="docs-toc" aria-label="On this page"></aside>
+    </div>
   </main>
 </Base>
+
+<style>
+  main { overflow: clip; }
+  .docs-intro {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    align-items: center;
+    gap: 5%;
+    padding-block: clamp(32px, 4vw, 64px) clamp(52px, 5vw, 80px);
+  }
+  h1 {
+    margin: 16px 0 0 -.055em;
+    font-size: min(6.6vw, 96px);
+    line-height: 1;
+    letter-spacing: -.065em;
+  }
+  h1 span { color: var(--accent); }
+  .intro {
+    max-width: 48ch;
+    margin: 20px 0 28px;
+    font-size: clamp(17px, 1.35vw, 20px);
+    letter-spacing: -.022em;
+    text-wrap: pretty;
+    color: var(--muted);
+  }
+  .directory {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8%;
+    padding-bottom: clamp(64px, 7vw, 108px);
+  }
+  h2 {
+    font-size: clamp(28px, 2.5vw, 38px);
+    line-height: 1.18;
+    letter-spacing: -.048em;
+    margin-bottom: 22px;
+  }
+  ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  li a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: clamp(14px, 1.4vw, 22px);
+    padding-block: 20px;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid #dfdfda;
+    box-shadow: 0 2px 3px #211c1606;
+  }
+  .icon :global(svg) { width: 23px; height: 23px; }
+  strong { font-size: 18px; font-weight: 575; letter-spacing: -.032em; }
+  .summary { display: block; margin-top: 2px; color: var(--muted); font-size: 15px; letter-spacing: -.016em; }
+  .arrow { width: 20px; margin-right: 5px; color: var(--muted); transition: transform .2s; }
+  li a:is(:hover, :focus-visible) .arrow { transform: translateX(4px); color: var(--accent); }
+  li a:is(:hover, :focus-visible) strong { color: var(--accent-text); }
+  @media (max-width: 1100px) {
+    .directory { gap: 5%; }
+    .summary { font-size: 14px; }
+    .icon { width: 42px; height: 42px; border-radius: 12px; }
+    .icon :global(svg) { width: 21px; height: 21px; }
+  }
+  @media (max-width: 860px) {
+    .directory { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+    h2 { margin-bottom: 16px; }
+    li a { padding-block: 16px; }
+  }
+  @media (max-width: 740px) {
+    .docs-intro { display: block; position: relative; padding-block: 36px 44px; }
+    .docs-intro :global(.key-tag) { display: none; }
+    h1 { font-size: min(11.5vw, 72px); }
+    .intro { margin: 16px 0 22px; font-size: 16px; }
+    strong { font-size: 17px; }
+  }
+</style>

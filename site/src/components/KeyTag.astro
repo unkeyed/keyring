@@ -1,0 +1,30 @@
+---
+import tag from "../../../web/public/keyring.webp?url";
+---
+<div class="key-tag" aria-hidden="true">
+  <img src={tag} alt="" width="1254" height="1254" draggable="false" />
+</div>
+
+<style>
+  .key-tag {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 300px);
+    justify-self: center;
+  }
+  .key-tag::before {
+    position: absolute;
+    content: "";
+    z-index: -1;
+    inset: -25% -50%;
+    background: radial-gradient(#b3b3aa .85px, transparent 1px) center / 18px 18px;
+    mask-image: radial-gradient(ellipse, #000 20%, transparent 70%);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: rotate(5deg);
+    filter: drop-shadow(1px 8px 9px #331f0b17) drop-shadow(5px 18px 16px #352d2029);
+  }
+</style>

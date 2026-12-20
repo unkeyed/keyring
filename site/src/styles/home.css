@@ -1,66 +1,6 @@
 /* Keyring home */
-.home {
-  color-scheme: light;
-  --bg: #f8f8f5;
-  --fg: #171715;
-  --muted: #565650;
-  --line: #d9d9d3;
-  --accent: #ff510b;
-  --body: "Inter Variable", Arial, sans-serif;
-  --display: var(--body);
-  --max: 1488px;
-  --gutter: clamp(24px, 7.7vw, 116px);
-  --nav-height: clamp(82px, 11svh, 98px);
-  --providers-height: clamp(94px, 16svh - 24px, 120px);
-}
-::selection { background: #ffdac4; color: #171715; }
-p, dl, dd, pre { margin: 0; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.home .btn {
-  border-radius: 999px;
-  gap: 10px;
-  height: 54px;
-  padding-inline: 25px;
-  font-weight: 550;
-  letter-spacing: -.025em;
-  transition: background-color .22s, border-color .22s, color .22s, transform .22s;
-}
-.home .btn svg { width: 19px; height: 19px; }
-.home .btn-primary { background: var(--fg); color: var(--bg); }
-.home .btn-primary:hover { background: #383834; border-color: #383834; }
-.home .btn-outline { background: transparent; border-color: #c9c9c3; }
-.home .btn-outline:hover { color: var(--fg); background: #eeeee9; border-color: #b2b2aa; }
-.home .btn:active { transform: scale(.97); }
-.caption {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 500 12px/1.3 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .07em;
-}
-.kicker svg { width: 19px; height: 19px; color: var(--accent); }
-
-/* Navigation */
-.home .nav { position: relative; inset: auto; }
-.home .nav .wrap { align-items: center; height: var(--nav-height); }
-.home .nav-bar { display: contents; color: var(--fg); }
-.home .brand { font-size: 28px; }
-.home .nav-links { margin: 0 auto; gap: clamp(2px, 1vw, 20px); }
-.home .nav-links a { padding-inline: 12px; font-weight: 480; }
-.home .nav-links a:hover { text-decoration: none; color: #9d3100; }
-.home .btn-github {
-  border: 1px solid #cecec8;
-  font-size: 14px;
-  background: transparent;
-  color: var(--fg);
-  height: 42px;
-  padding-inline: 17px;
-  gap: 8px;
-}
-.home .btn-github .out { width: 13px; height: 13px; }
-.home .btn-github:hover { color: var(--bg); background: var(--fg); border-color: var(--fg); }
-.mobile-menu { display: none; }
+.home { --providers-height: clamp(94px, 16svh - 24px, 120px); }
+.home pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Contact cards */
 .hero { position: relative; isolation: isolate; overflow: clip; }
@@ -156,7 +96,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .hero .lede { font-size: 18px; margin-top: 22px; }
 }
 @media (max-width: 1100px) {
-  .home { --gutter: 5vw; }
   .hero .wrap { min-height: 550px; }
   .hero-object img { width: 92%; left: 8%; }
   .hero h1 { font-size: 8.85vw; }
@@ -164,37 +103,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .providers .wrap { min-height: 104px; gap: 14px; font-size: 1.85vw; }
 }
 @media (max-width: 860px) {
-  .home .nav .wrap { height: 80px; gap: 12px; }
-  .mobile-menu { display: block; }
-  .mobile-menu summary {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -10px;
-    cursor: pointer;
-    list-style: none;
-  }
-  .mobile-menu summary::-webkit-details-marker { display: none; }
-  .mobile-menu svg { width: 23px; }
-  .mobile-menu path { transform-origin: center; transition: transform .2s; }
-  .mobile-menu[open] path:first-child { transform: rotate(45deg) translateY(4px); }
-  .mobile-menu[open] path:last-child { transform: rotate(-45deg) translateY(-4px); }
-  .mobile-menu[open] .nav-links {
-    position: absolute;
-    inset: 100% var(--gutter) auto;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
-    background: white;
-    padding: 10px 20px;
-    border-radius: 20px;
-    box-shadow: 0 24px 64px #211c162e, 0 2px 8px #211c1612;
-    border: 1px solid var(--line);
-  }
-  .mobile-menu .nav-links a { font-size: 16px; height: 48px; padding: 0; }
-  .home .btn-github { margin-left: auto; }
-  .home .brand { font-size: 25px; }
   .hero .wrap { min-height: auto; padding-block: 50px 70px; }
   .hero h1 { margin-top: 18px; }
   .hero-actions { gap: 8px; margin-top: 26px; }
@@ -204,15 +112,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .providers .wrap { font-size: 2.15vw; min-height: 94px; }
 }
 @media (max-width: 740px) {
-  .home { --gutter: max(20px, 6.2vw); }
-  .home .nav .wrap { height: 72px; }
-  .home .nav .btn-github { height: 38px; padding: 0 13px; font-size: 13px; gap: 7px; }
-  .home .nav .btn-github span { display: inline; }
-  .home .nav .btn-github svg.out { display: none; }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 40px 56px; gap: 44px; }
   .hero h1 { font-size: min(16.8vw, 98px); margin-top: 16px; }
-  .kicker { font-size: 11px; gap: 8px; }
-  .kicker svg { width: 16px; height: 16px; }
   .lede { margin-top: 20px; }
   .hero-actions .btn { padding-inline: clamp(12px, 4.5vw, 24px); height: 48px; font-size: clamp(12px, 3.5vw, 15px); }
   .hero-actions .btn svg { width: 1.2em; height: 1.2em; }
@@ -492,24 +393,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   font: 400 13px/1.75 var(--mono);
 }
 .command pre { padding: 6px 0 6px 6px; min-width: 0; }
-.home [hidden] { display: none; }
-.copy-icon, .close {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-.copy-icon svg, .close svg { width: 18px; }
-.copy-icon:hover, .close:hover { background: #80808024; }
-.copy .check-shape, .copied .copy-shape { display: none; }
-.copied .check-shape { display: block; }
 #agents h2 { max-width: 11ch; }
 #agents .lede { font-size: clamp(16px, 1.3vw, 18px); }
 #agents .lede + .lede { margin-top: 16px; }
@@ -680,25 +563,6 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
   font-size: 13px;
   color: var(--fg);
 }
-.toast {
-  position: fixed;
-  z-index: 50;
-  left: 50%;
-  bottom: 20px;
-  padding: 12px 20px;
-  width: max-content;
-  max-width: 90vw;
-  border-radius: 14px;
-  font-size: 14px;
-  text-align: center;
-  color: white;
-  background: var(--fg);
-  transform: translate(-50%, 0);
-  box-shadow: 0 5px 14px #0002;
-  pointer-events: none;
-}
-.toast:empty { opacity: 0; }
-.home footer { padding-block: 44px; }
 @media (max-width: 1100px) {
   .example { font-size: 13px; }
   .answer, .tool-call { margin-left: 0; }
@@ -711,8 +575,6 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
   .home #deploy { padding-block: 72px; }
   #deploy .pair { grid-template-columns: 100%; gap: 56px; }
   #deploy h2, #agents h2 { max-width: none; }
-  .home footer .wrap { flex-direction: column; gap: 30px; }
-  .home footer nav { gap: 18px; }
   .ticket { max-width: 580px; }
   .guide { margin-top: 22px; }
 }
@@ -738,11 +600,6 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
   .dialog-bar, .dialog-actions, #agent-prompt { padding: 14px; }
   .dialog-actions .btn { height: 44px; padding-inline: 14px; font-size: 13px; }
   #deploy .dialog-actions .text-link { font-size: 13px; }
-  .home footer nav { gap: 14px; font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
 }
 
 /* Keep the copy stationary. The cards settle on load and respond to a pointer. */
@@ -753,11 +610,9 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
     translate: 0 var(--lift, 0);
     rotate: var(--swing, 0deg);
   }
-  .brand img, .hero-actions .btn-primary svg { transition: transform .38s cubic-bezier(.2, .8, .3, 1); }
-  .brand img { transform-origin: 28% 28%; }
-  .brand:is(:hover, :focus-visible) img { transform: rotate(10deg); }
+  .hero-actions .btn-primary svg { transition: transform .38s cubic-bezier(.2, .8, .3, 1); }
   .hero-actions .btn-primary:hover svg { transform: translateX(4px); }
-  .mobile-menu[open] .nav-links, .contact[open] dl, .controls [open] p, #prompt-dialog[open] {
+  .contact[open] dl, .controls [open] p, #prompt-dialog[open] {
     animation: disclose .2s ease-out;
   }
   @supports (animation-timeline: view()) {
@@ -771,9 +626,6 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
 @keyframes settle {
   from { transform: translate(4%, -5%) rotate(-6deg); }
   65% { transform: translate(0, 1%) rotate(3deg); }
-}
-@keyframes disclose {
-  from { opacity: 0; transform: translateY(5px); }
 }
 @keyframes rise {
   from { transform: translateY(8%) rotate(-6deg); }

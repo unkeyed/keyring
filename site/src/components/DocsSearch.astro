@@ -1,0 +1,98 @@
+---
+import { headings, label, sectionOf, title, type Doc } from "../lib/docs";
+import { summaries } from "../lib/site";
+
+interface Props { docs: Doc[]; compact?: boolean }
+const { docs, compact } = Astro.props;
+
+// Only guide titles and sections are indexed. No third-party search service.
+const entries = docs.flatMap((doc) => {
+  const href = `/docs/${doc.id}`;
+  return [
+    { href, name: title(doc), group: sectionOf(doc.id), keywords: `${label(doc)} ${summaries[doc.id] ?? ""}` },
+    ...headings(doc).filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({
+      href: `${href}#${h.slug}`, name: h.text, group: label(doc), keywords: "",
+    })),
+  ];
+});
+---
+<button id="search-docs" class:list={{ compact }} type="button" aria-label="Search docs" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="7" /><path d="M16 16l5 5" />
+  </svg>
+  <span>Search docs</span>
+  <kbd aria-hidden="true">Ctrl K</kbd>
+</button>
+<dialog id="guide-search" aria-label="Search docs">
+  <div class="search-bar">
+    <input autofocus type="text" role="combobox" aria-label="Search guides and sections" placeholder="Search guides and sections"
+      aria-controls="guide-results" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+    <button class="close" type="button" aria-label="Close search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>
+    </button>
+  </div>
+  <div id="guide-results" role="listbox" aria-label="Search results">
+    {entries.map(({ href, name, group, keywords }, index) => (
+      <a role="option" id={`result-${index}`} href={href} data-keywords={keywords || undefined} tabindex="-1">
+        <span>{name}</span>
+        <small>{group}</small>
+      </a>
+    ))}
+  </div>
+  <p role="status" hidden>No matching guides or sections.</p>
+</dialog>
+<script is:inline src="/docs.js" defer></script>
+
+<style>
+  #search-docs {
+    width: min(100%, 420px);
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px 0 20px;
+    border: 1px solid #cdcdc7;
+    background: white;
+    color: var(--muted);
+    border-radius: 99px;
+    box-shadow: 0 2px 4px #33200b06;
+    font: 450 15px/1 var(--body);
+    letter-spacing: -.018em;
+    cursor: pointer;
+  }
+  #search-docs:hover { border-color: #a9a9a1; color: var(--fg); }
+  #search-docs svg { width: 20px; }
+  #search-docs.compact { height: 42px; padding: 0 10px 0 13px; gap: 8px; font-size: 14px; border-radius: 12px; }
+  #search-docs.compact svg { width: 17px; }
+  kbd { margin-left: auto; padding: 5px 8px; border: 1px solid #e3e3df; background: var(--bg); border-radius: 7px; font-size: 12px; }
+  .compact kbd { font-size: 11px; padding: 4px 6px; }
+  dialog {
+    padding: 0;
+    margin: min(12dvh, 112px) auto auto;
+    width: min(92vw, 580px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: white;
+    color: var(--fg);
+    box-shadow: 0 32px 90px #211c1633;
+  }
+  dialog::backdrop { background: #19191566; }
+  :global(html:has(#guide-search[open])) { overflow: hidden; }
+  .search-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--line); }
+  .search-bar:focus-within { border-color: var(--accent); }
+  input { min-width: 0; flex: 1; height: 40px; font: 450 17px/1 var(--body); letter-spacing: -.024em; border: 0; outline: none; }
+  #guide-results { padding: 8px; max-height: min(60dvh, 460px); overflow: auto; overscroll-behavior: contain; }
+  a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 13px; border-radius: 12px; font-weight: 520; font-size: 15px; letter-spacing: -.018em; overflow-wrap: anywhere; }
+  a[aria-selected="true"] { background: #fff0e7; color: var(--accent-text); }
+  small { font-size: 13px; color: var(--muted); }
+  p { padding: 14px 20px 30px; color: var(--muted); text-align: center; }
+  @media (max-width: 860px) {
+    #search-docs.compact { width: 42px; padding: 0; justify-content: center; }
+    #search-docs.compact svg { width: 20px; }
+    .compact span, .compact kbd { display: none; }
+    dialog { margin-top: 16px; }
+  }
+  @media (hover: none) {
+    kbd { display: none; }
+  }
+</style>

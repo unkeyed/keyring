@@ -2,7 +2,6 @@
 // Shared head metadata, navigation and footer.
 import "@fontsource-variable/inter";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
-import "@fontsource-variable/manrope";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/base.css";
 import Mark from "../components/Mark.astro";
@@ -25,12 +24,13 @@ const { title, description, ogDescription = description, twitterDescription = og
 const url = origin + path;
 const home = path === "/";
 const imageAlt = "Keyring, an open source CRM. Know who signs up. A key ring holds the contact card of Maya Reyes, Staff Engineer at Northwind.";
-const homeLinks = [
-  ["#how", "How it works"],
-  ["#features", "Features"],
-  ["#agents", "Agents"],
-  ["#deploy", "Deploy"],
-  ["/docs/", "Docs"],
+const root = home ? "" : "/";
+const links: { href: string; label: string; current?: "page" | "location" }[] = [
+  { href: `${root}#how`, label: "How it works" },
+  { href: `${root}#features`, label: "Features" },
+  { href: `${root}#agents`, label: "Agents" },
+  { href: `${root}#deploy`, label: "Deploy" },
+  { href: "/docs/", label: "Docs", current: docs ? path === "/docs/" ? "page" : "location" : undefined },
 ];
 ---
 <!doctype html>
@@ -40,8 +40,8 @@ const homeLinks = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={home ? "#f8f8f5" : "#040406"} />
-    {home && <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />}
+    <meta name="theme-color" content="#f8f8f5" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="canonical" href={url} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
@@ -62,36 +62,26 @@ const homeLinks = [
     <meta name="twitter:image:alt" content={imageAlt} />
   </head>
   <body class={bodyClass}>
+    <a class="skip" href="#top">Skip to content</a>
     <header class="nav">
       <div class="wrap">
-        <div class="nav-bar">
-          <a class="brand" href="/" aria-label="Keyring home"><Mark />keyring</a>
-          <nav class="nav-links" aria-label="Site">
-            {home ? homeLinks.map(([url, label]) => <a href={url}>{label}</a>) : (
-              <>
-                <a href="/#features">Features</a>
-                <a href="/#agents">Agents</a>
-                <a href="/#deploy">Deploy on Unkey</a>
-                <a href="/docs/" aria-current={docs ? "page" : undefined}>Docs</a>
-              </>
-            )}
-          </nav>
-        </div>
-        <a class="btn btn-primary btn-github" href={repo} aria-label="GitHub">
+        <a class="brand" href="/" aria-label="Keyring home"><Mark />keyring</a>
+        <nav class="nav-links" aria-label="Site">
+          {links.map(({ href, label, current }) => <a href={href} aria-current={current}>{label}</a>)}
+        </nav>
+        <a class="btn btn-github" href={repo} aria-label="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
           <span>GitHub</span>
-          {home && <svg class="out" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" /></svg>}
+          <svg class="out" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" /></svg>
         </a>
-        {home && (
-          <details class="mobile-menu">
-            <summary aria-label="Menu">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 8h20" /><path d="M2 16h20" /></svg>
-            </summary>
-            <nav class="nav-links" aria-label="Site">
-              {homeLinks.map(([url, label]) => <a href={url}>{label}</a>)}
-            </nav>
-          </details>
-        )}
+        <details class="mobile-menu" data-menu>
+          <summary aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 8h20" /><path d="M2 16h20" /></svg>
+          </summary>
+          <nav class="nav-links" aria-label="Site">
+            {links.map(({ href, label, current }) => <a href={href} aria-current={current}>{label}</a>)}
+          </nav>
+        </details>
       </div>
     </header>
 
@@ -99,7 +89,7 @@ const homeLinks = [
 
     <footer>
       <div class="wrap">
-        <a class="brand brand-light" href="/" aria-label="Keyring home"><Mark />keyring</a>
+        <a class="brand" href="/" aria-label="Keyring home"><Mark />keyring</a>
         <nav aria-label="Footer">
           <a href={repo}>GitHub</a>
           <a href="/docs/">Docs</a>
@@ -109,5 +99,7 @@ const homeLinks = [
         <p class="provided">Provided by <a href="https://www.unkey.com">Unkey</a></p>
       </div>
     </footer>
+    <div class="toast" role="status"></div>
+    <script is:inline src="/site.js" defer></script>
   </body>
 </html>

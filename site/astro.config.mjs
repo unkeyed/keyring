@@ -9,6 +9,7 @@ export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
   devToolbar: { enabled: false },
+  markdown: { shikiConfig: { theme: "github-light-high-contrast" } },
   // Emit every asset, fonts included, as a file instead of a data: URL, so
   // the Content-Security-Policy can stay at font-src 'self'.
   vite: { build: { assetsInlineLimit: 0 } },

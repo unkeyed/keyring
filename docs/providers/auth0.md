@@ -4,13 +4,13 @@ Keyring takes Auth0 users from an Event Streams webhook. Auth0 authenticates eac
 
 ## Setup with Event Streams (recommended)
 
-1. In Keyring, open **Settings > Providers > Auth0** and click **Connect**. Copy the webhook URL (`https://<your-keyring-host>/webhooks/auth0`) and the token Keyring shows (it starts with `whsec_`).
+1. In **Settings → Providers**, choose **Set up** next to **Auth0**. Copy the webhook URL (`https://<your-keyring-host>/webhooks/auth0`). Choose **Generate signing secret** and copy the `whsec_` token. Keyring shows it only once.
 2. In the [Auth0 Dashboard](https://manage.auth0.com), open **Event Streams** and click **Create Event Stream**, then choose **Webhook**.
 3. Set **Webhook Endpoint** to the URL from step 1.
 4. Set **Authorization Method** to **Bearer** and paste the token from step 1.
 5. Select the events `user.created`, `user.updated` and `user.deleted`.
 6. Save the stream and make sure it is enabled.
-7. Use the stream's **Test** tab to send a test `user.created` event. Keyring's Settings page shows the delivery within a few seconds.
+7. Use the stream's **Test** tab to send a test `user.created` event. Check **Last delivery** under **Settings → Providers** in Keyring.
 
 Event Streams covers every connection: database, passwordless, social and enterprise.
 
@@ -20,7 +20,7 @@ Auth0 tries each delivery 4 times over a few seconds and does not retry a 4xx an
 
 Use this when **Event Streams** is not in your Dashboard. It sends each user once, the first time they log in after you deploy it, so users who signed up earlier arrive as they log in. It does not send updates or deletes.
 
-1. In Keyring, open **Settings > Providers > Auth0**, click **Connect**, and copy the webhook URL and token.
+1. In **Settings → Providers**, choose **Set up** next to **Auth0**, then **Generate signing secret**. Copy the webhook URL and token. If you already saved them for Event Streams, reuse them.
 2. In the Auth0 Dashboard open **Actions > Library**, click **Create Action > Build from scratch**, name it `keyring`, choose the **Login / Post Login** trigger and the latest Node runtime, and click **Create**.
 3. In the editor's **Secrets** panel (the key icon), add `KEYRING_URL` with the webhook URL and `KEYRING_TOKEN` with the token.
 4. Replace the code with the code below and click **Deploy**.

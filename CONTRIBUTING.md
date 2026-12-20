@@ -32,6 +32,12 @@ Open <http://localhost:5173>. Vite reloads the UI on every change and forwards A
 
 To build the binary with the UI inside, run `make build`. The result is `bin/keyring`.
 
+## Edit the website and docs
+
+The Astro site renders the guides from `docs/`. Run `npm ci` and `npm run dev` in `site/` to preview the homepage, docs, and error page. Run `npm run build` there to check the guide list, links, and section anchors and build the production site.
+
+For a new guide, add its path and short summary to `site/src/lib/site.ts`. The directory, sidebar, search, and previous and next links use the same reading order.
+
 ## Check your change
 
 CI runs these on every pull request:
@@ -68,7 +74,7 @@ A provider is one Go file. The webhook route, the Settings page, and the dispatc
 
 1. Add `internal/signup/<name>.go`. Its `init` calls `register` with a `Provider` that names a verification scheme from `verify.go` and a parse function. Copy the shape of `clerk.go` or `workos.go`.
 2. Add at least one real delivery body as `internal/signup/testdata/<name>/<case>.json`, and the expected parse result as `<case>.want.json`. `TestEveryProviderHasFixtures` fails until you do.
-3. Add `docs/providers/<name>.md` with the setup steps and the fields Keyring reads, and add a row to the provider table in `README.md`.
+3. Add `docs/providers/<name>.md` with the setup steps and the fields Keyring reads. [List the guide on the site](#edit-the-website-and-docs), add its logo in `site/src/components/ProviderMark.astro`, and add a row to the provider table in `README.md`.
 
 ## Release
 
