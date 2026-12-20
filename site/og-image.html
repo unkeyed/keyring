@@ -33,7 +33,7 @@
     color: #171715;
   }
   .brand { display: flex; align-items: center; gap: 9px; font-weight: 655; font-size: 34px; letter-spacing: -.062em; }
-  .brand svg { width: 42px; height: 40px; }
+  .brand img { width: 1.4em; height: auto; }
   .category { display: flex; align-items: center; gap: 12px; font: 500 17px/1 JetBrains, monospace; text-transform: uppercase; letter-spacing: .07em; }
   .category svg, h1 span { color: #ff510b; }
   h1 { margin: 24px 0 0 -.06em; font: 560 115px/.95 Inter, sans-serif; letter-spacing: -.067em; }
@@ -48,7 +48,7 @@
     background: radial-gradient(#b3b3aa 1px, transparent 1.2px) center / 18px 18px;
     mask-image: radial-gradient(ellipse, black 20%, transparent 70%);
   }
-  img {
+  .cards {
     position: absolute;
     top: 67px;
     right: 64px;
@@ -60,13 +60,7 @@
 </head>
 <body>
   <div class="brand">
-    <svg class="rings" width="34" height="32" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true">
-      <g transform="rotate(34 18 16)">
-        <ellipse cx="11" cy="16" rx="7" ry="13.4" />
-        <ellipse cx="18" cy="16" rx="7" ry="13.4" />
-        <ellipse cx="25" cy="16" rx="7" ry="13.4" />
-      </g>
-    </svg>
+    <img src="public/favicon.svg" width="48" height="48" alt="" />
     keyring
   </div>
   <main>
@@ -79,6 +73,6 @@
     <h1>Know who<br />signs up<span>.</span></h1>
   </main>
   <footer><b>kyring.dev</b><i></i>Deploy on Unkey in one prompt</footer>
-  <img src="public/contact-cards.webp" alt="Maya Reyes, Staff Engineer at Northwind, on a stack of contact cards" />
+  <img class="cards" src="public/contact-cards.webp" alt="Maya Reyes, Staff Engineer at Northwind, on a stack of contact cards" />
 </body>
 </html>

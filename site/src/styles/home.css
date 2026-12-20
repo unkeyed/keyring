@@ -731,8 +731,9 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
     translate: 0 var(--lift, 0);
     rotate: var(--swing, 0deg);
   }
-  .brand .rings, .hero-actions .btn-primary svg { transition: transform .38s cubic-bezier(.2, .8, .3, 1); }
-  .brand:hover .rings { transform: rotate(-28deg); }
+  .brand img, .hero-actions .btn-primary svg { transition: transform .38s cubic-bezier(.2, .8, .3, 1); }
+  .brand img { transform-origin: 28% 28%; }
+  .brand:is(:hover, :focus-visible) img { transform: rotate(10deg); }
   .hero-actions .btn-primary:hover svg { transform: translateX(4px); }
   .mobile-menu[open] .nav-links, .contact[open] dl, .controls [open] p, #prompt-dialog[open] {
     animation: disclose .2s ease-out;
