@@ -1,39 +1,36 @@
+<h1 align="center">
+  <img src="web/public/keyring.svg" width="60" height="60" alt="" /><br />
+  Keyring
+</h1>
+
 <p align="center">
-  <img src="site/public/og.png" alt="Keyring, an open source CRM. Know who signs up. A key ring holds the contact card of Maya Reyes, Staff Engineer at Northwind." width="760" />
+  <strong>A self-hosted CRM for product sign-ups.</strong><br />
+  See who joined, where they work, and what your team should follow up on.
 </p>
 
-<h1 align="center">Keyring</h1>
-
 <p align="center">
-  Everyone you deal with, kept in one place.<br />
-  <a href="https://kyring.dev">Website</a> · <a href="https://kyring.dev/docs/">Docs</a> · <a href="https://kyring.dev/#deploy">Deploy on Unkey</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="https://kyring.dev/#deploy">Deploy</a> ·
+  <a href="https://kyring.dev/docs/">Docs</a> ·
+  <a href="https://kyring.dev/">Website</a>
 </p>
 
-Keyring is an open source CRM you run yourself. Every person who signs up through your auth provider becomes a contact with a job title and a company, ready for your team in the web UI and for your agents over MCP and REST.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/images/contacts-mobile-dark.png" />
+  <source media="(max-width: 600px)" srcset=".github/images/contacts-mobile.png" />
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/contacts-dark.png" />
+  <img src=".github/images/contacts.png" alt="Keyring’s contact list with sample sign-ups, their companies, and their stages" />
+</picture>
 
-## Why Keyring
+Connect your auth provider and Keyring turns each sign-up into a contact. Switch between lists and cards, then filter by stage, tag, source, or sign-up date. Open a company to see everyone who signed up from the same domain.
 
-- **Sign-ups arrive on their own.** Connect Clerk, WorkOS AuthKit, Better Auth, Supabase Auth, Auth0 or Stytch once, or post sign-ups from any backend. Retries and duplicates land once.
-- **Every contact comes with context.** Keyring looks up job titles, locations, company logos, sizes and industries on [context.dev](https://context.dev). Nothing a person edits is ever overwritten.
-- **Built for agents.** Claude Code, Cursor and other MCP clients sign in as you in the browser. Backends use scoped API keys that can be read-only and expire.
-- **MIT licensed. Yours to run, change and keep.** One container and a Postgres database, on Unkey or any host.
-- **Secure by default.** Passkey sign-in, no default password, secrets encrypted at rest.
+Your team and your agents work with the same records through the web app, [MCP](#connect-an-agent), and the [REST API](#send-a-sign-up-with-the-api). Keyring runs in one container backed by Postgres.
 
-## Get started
+## Quick start
 
-### Deploy on Unkey with one prompt
+### Run locally with Docker
 
-The fastest way to a running Keyring. Add Unkey's MCP server to your coding agent:
-
-```sh
-claude mcp add --transport http unkey https://mcp.unkey.com
-```
-
-Then copy the prompt from [kyring.dev](https://kyring.dev/#deploy) into the agent. It asks for your Postgres URL, deploys Keyring to Unkey, and gives you the link to create your account. To do it by hand, follow [Deploy on Unkey](https://kyring.dev/docs/deploy-unkey).
-
-### Run it locally with Docker
-
-You need Docker with Compose v2.
+You’ll need Git, OpenSSL, and Docker Compose v2 or later.
 
 ```sh
 git clone https://github.com/unkeyed/keyring.git
@@ -43,47 +40,77 @@ docker compose up -d --build --wait
 docker compose logs app | grep -A2 'Open this link'
 ```
 
-Open the link Keyring prints and register a passkey. Keep `.env`: the `ENCRYPTION_KEY` in it protects the secrets Keyring stores. To run it on your own server, see [Self-host Keyring](https://kyring.dev/docs/self-hosting).
+Open the one-time setup link in the logs and register a passkey. Choose **New contact** to try Keyring with just an email address. Keep the encryption key in `.env` when you upgrade.
+
+Already have Postgres? Run the prebuilt image `ghcr.io/unkeyed/keyring:0.2.0` on Linux (amd64 or arm64). The [self-hosting guide](https://kyring.dev/docs/self-hosting) covers HTTPS, backups, and upgrades.
+
+### Deploy on Unkey
+
+With an Unkey Compute plan, your agent can create or connect PlanetScale Postgres through Unkey. You can also use your own Postgres. To get started with Claude Code, add Unkey’s MCP server from your terminal.
+
+```sh
+claude mcp add --transport http unkey https://mcp.unkey.com
+```
+
+Authorize Unkey in `/mcp` and paste the [deployment prompt](https://kyring.dev/#deploy). Your agent checks the database cost with you and guides you through migrations. Unkey supplies the app’s database credentials on each deployment. Open the private setup link in the runtime logs to register a passkey. The [deployment guide](https://kyring.dev/docs/deploy-unkey) covers manual setup and upgrades.
 
 ## Connect your auth provider
 
-Open **Settings > Providers** in Keyring, pick your provider, and paste the webhook URL it shows into your provider. Sign up a test user and they appear under **Contacts** within seconds.
+In **Settings → Providers**, choose **Set up** and follow the guide for your provider. Send a test sign-up and check the last delivery on the same page.
 
-[Clerk](https://kyring.dev/docs/providers/clerk) · [WorkOS AuthKit](https://kyring.dev/docs/providers/workos) · [Better Auth](https://kyring.dev/docs/providers/better-auth) · [Supabase Auth](https://kyring.dev/docs/providers/supabase) · [Auth0](https://kyring.dev/docs/providers/auth0) · [Stytch](https://kyring.dev/docs/providers/stytch)
+| Provider | How sign-ups reach Keyring |
+| --- | --- |
+| [Clerk](https://kyring.dev/docs/providers/clerk) | Signed webhooks |
+| [WorkOS AuthKit](https://kyring.dev/docs/providers/workos) | Signed webhooks |
+| [Better Auth](https://kyring.dev/docs/providers/better-auth) | The [Keyring plugin](integrations/better-auth) in your app |
+| [Supabase Auth](https://kyring.dev/docs/providers/supabase) | Database triggers on `auth.users` |
+| [Auth0](https://kyring.dev/docs/providers/auth0) | Event Streams or a Post-Login Action |
+| [Stytch](https://kyring.dev/docs/providers/stytch) | Consumer or B2B webhooks |
 
-Using something else? Post each sign-up from your backend with an API key:
+A hosted provider needs a public webhook URL. For local testing, use an HTTPS tunnel or send a sign-up directly with the API.
+
+### Send a sign-up with the API
+
+Create a **Read and edit** key in **Settings → API keys** and set `KEYRING_API_KEY` in your shell. For a local instance, try sending this request twice.
 
 ```sh
-curl -X POST https://<your-keyring>/v1/signups \
+curl -i http://localhost:8080/v1/signups \
   -H "Authorization: Bearer $KEYRING_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"email": "ada@example.com", "name": "Ada Lovelace"}'
+  -d '{"email":"ada@example.com","name":"Ada Lovelace"}'
 ```
 
-A provider cannot reach `localhost`. When running Keyring on your laptop, put a tunnel such as `cloudflared tunnel --url http://localhost:8080` in front of it and use the tunnel's URL.
+A new sign-up returns `201`. The retry returns `200` with `"duplicate": true`. Search for Ada in **Contacts** and you’ll see one record.
 
-## Connect your agents
+## Follow up with a contact
+
+Press <kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>Ctrl</kbd> + <kbd>K</kbd> to find a person, company, or settings page. In the sample below, Maya signed up through Clerk. Alex moved her to **Qualified** and left a note about the next rollout.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/images/profile-mobile-dark.png" />
+  <source media="(max-width: 600px)" srcset=".github/images/profile-mobile.png" />
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/profile-dark.png" />
+  <img src=".github/images/profile.png" alt="Maya Reyes at Northwind with a teammate’s note and a timeline of her sign-up and stage change" />
+</picture>
+
+[Optional enrichment](https://kyring.dev/docs/configuration#context_dev_api_key) uses context.dev to look up job titles, locations, and company details. Fields your team edits take precedence over automatic updates.
+
+## Connect an agent
+
+For Claude Code, replace `https://crm.example.com` with your Keyring URL.
 
 ```sh
-claude mcp add --transport http keyring https://<your-keyring>/mcp
+claude mcp add --transport http keyring https://crm.example.com/mcp
 ```
 
-There is no key to copy: the first time, your browser opens, you approve the agent, and it acts as you. It can search, update, tag and merge contacts, add notes, read the timeline and queue enrichment. [Agents](https://kyring.dev/docs/agents) covers Cursor, Claude Desktop and the REST API.
+Run `/mcp`, choose **keyring**, and select **Authenticate**. Approve the connection in your browser. The agent acts as you, and changes appear on the contact’s timeline.
 
-## Documentation
+> Who signed up in the last seven days? Group them by company and show the latest note for each person.
 
-| Guide | What it covers |
-|---|---|
-| [Self-host](https://kyring.dev/docs/self-hosting) | Run Keyring with Docker Compose or on any container host |
-| [Deploy on Unkey](https://kyring.dev/docs/deploy-unkey) | Every step of an Unkey deployment |
-| [Configuration](https://kyring.dev/docs/configuration) | Every environment variable |
-| [Sign-in](https://kyring.dev/docs/sign-in) | Passkeys, Google, GitHub, OIDC, two-factor and recovery |
-| [Agents](https://kyring.dev/docs/agents) | MCP clients, the REST API and API keys |
+The [agent guide](https://kyring.dev/docs/agents) covers Cursor, Claude Desktop, MCP tools, and REST endpoints.
 
-## Contributing
+## Project
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to run Keyring from source, run the tests, and add an auth provider.
+[Configuration](https://kyring.dev/docs/configuration) · [Sign-in and recovery](https://kyring.dev/docs/sign-in) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-## License
-
-[MIT](LICENSE). Provided by [Unkey](https://www.unkey.com).
+Built by [Unkey](https://www.unkey.com).
