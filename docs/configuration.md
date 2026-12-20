@@ -49,6 +49,8 @@ On start, Keyring applies its migrations from `internal/db/migrations`. Each mig
 
 ## `MIGRATION_DATABASE_URL`
 
+Using [PlanetScale through Unkey](deploy-unkey.md#3-apply-migrations)? Unkey supplies `DATABASE_URL` on each deployment. Its direct and pooled credentials have the same read/write permissions. Run `keyring migrate` separately with a schema owner before starting Keyring on an empty database.
+
 Some providers, such as PlanetScale Postgres, give you a role that can only read and write data, and a separate admin role that can create tables. Set `DATABASE_URL` to the read/write role and `MIGRATION_DATABASE_URL` to the admin role. Keyring opens the admin connection at start, applies the migrations, closes it, and then serves every request through `DATABASE_URL`.
 
 The read/write role needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the tables the admin role creates. Granting it the `pg_read_all_data` and `pg_write_all_data` roles covers that, including tables added by later migrations.
@@ -61,7 +63,7 @@ To keep the admin URL out of the deployment, leave `MIGRATION_DATABASE_URL` unse
 MIGRATION_DATABASE_URL='postgres://admin:pass@host:5432/keyring' keyring migrate
 ```
 
-`keyring migrate` applies any pending migrations and exits. With the Docker image, run `docker run --rm -e MIGRATION_DATABASE_URL=... ghcr.io/unkeyed/keyring migrate`.
+`keyring migrate` applies any pending migrations and exits. With the Docker image, export `MIGRATION_DATABASE_URL` privately and run `docker run --rm -e MIGRATION_DATABASE_URL ghcr.io/unkeyed/keyring:0.2.0 migrate`. Use the same version as the app you’re deploying.
 
 ## `ENCRYPTION_KEY`
 

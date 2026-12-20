@@ -2,14 +2,18 @@
 import CopyButton from "./CopyButton.astro";
 import Label from "./Label.astro";
 import Mark from "./Mark.astro";
-import { deployPrompt } from "../lib/prompt";
+import { deployPrompt, unkeyMcpCommand } from "../lib/prompt";
+
+// Preserve the line breaks in textContent so copying the preview gives the
+// same instructions as the Markdown endpoint.
+const promptLines = deployPrompt.split("\n").map((line) => line + "\n");
 ---
 <section id="deploy">
   <div class="wrap pair">
     <div>
       <Label>Deploy on Unkey</Label>
       <h2>Go live with<br /> one prompt.</h2>
-      <p class="lede">Your coding agent sets up Keyring on Unkey. You provide a Postgres URL and approve the deployment.</p>
+      <p class="lede">Your agent sets up Keyring on Unkey. Create a PlanetScale Postgres database or connect one you already have.</p>
       <div class="deploy-actions">
         <CopyButton target="agent-prompt" label="Copy deploy prompt" />
         <a class="text-link" href="/deploy-prompt.md" id="preview-prompt">Read the prompt</a>
@@ -23,19 +27,19 @@ import { deployPrompt } from "../lib/prompt";
       <ol class="steps">
         <li>
           <h3>Connect Unkey to your agent</h3>
-          <p>Run this in Claude Code or <a href="https://mcp.unkey.com/install">use another agent</a>.</p>
+          <p>Run this for Claude Code or <a href="https://mcp.unkey.com/install">choose another agent</a>.</p>
           <div class="command">
-            <pre id="unkey-command">claude mcp add --transport http unkey https://mcp.unkey.com</pre>
+            <pre id="unkey-command">{unkeyMcpCommand}</pre>
             <CopyButton compact target="unkey-command" label="Copy Unkey MCP command" />
           </div>
         </li>
         <li>
           <h3>Paste the deploy prompt</h3>
-          <p>Sign in to Unkey or <a href="https://app.unkey.com">create a free account</a>. Your agent will ask for your database URL.</p>
+          <p>Sign in to <a href="https://app.unkey.com">Unkey</a>, choose your database and review costs. Your agent walks you through the migration.</p>
         </li>
         <li>
-          <h3>Open your Keyring link</h3>
-          <p>Register a passkey and connect your auth provider to start receiving sign-ups.</p>
+          <h3>Create your account</h3>
+          <p>Open the setup link in your app’s logs, register a passkey and connect your auth provider.</p>
         </li>
       </ol>
       <div class="ticket-foot">
@@ -53,7 +57,14 @@ import { deployPrompt } from "../lib/prompt";
         </button>
       </form>
     </div>
-    <pre id="agent-prompt" tabindex="0" role="region" aria-label="Agent prompt">{deployPrompt}</pre>
+    <div id="agent-prompt" tabindex="0" role="region" aria-label="Agent prompt">
+      {promptLines.map((line) => {
+        if (line === "\n") return line;
+        if (/^\d+\. /.test(line)) return <h4>{line}</h4>;
+        if (line.startsWith("    ")) return <pre>{line}</pre>;
+        return <p>{line}</p>;
+      })}
+    </div>
     <div class="dialog-actions">
       <a class="text-link" href="/deploy-prompt.md">View Markdown</a>
       <CopyButton target="agent-prompt" label="Copy deploy prompt" />

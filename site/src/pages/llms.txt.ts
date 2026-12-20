@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { allDocs, description, title, textHeaders } from "../lib/docs";
+import { unkeyMcpCommand } from "../lib/prompt";
 import { origin, repo, sections } from "../lib/site";
 
 // /llms.txt (https://llmstxt.org): what Keyring is and where each doc's
@@ -12,7 +13,7 @@ export const GET: APIRoute = async () => {
     "",
     "> Keyring is an open source CRM you run yourself. Every person who signs up through your auth provider (Clerk, WorkOS AuthKit, Better Auth, Supabase Auth, Auth0, Stytch, or any backend over HTTP) becomes a contact, enriched with their job title and company from context.dev. Your team works in a web UI, and agents use an MCP server (OAuth sign-in) and a REST API (scoped API keys). It runs as one container next to Postgres, is MIT licensed, and is provided by Unkey.",
     "",
-    `To deploy Keyring on Unkey with a coding agent, add Unkey's MCP server (\`claude mcp add --transport http unkey https://mcp.unkey.com\`) and follow the prompt at ${origin}/deploy-prompt.md.`,
+    `Add Unkey's MCP server (\`${unkeyMcpCommand}\`) and follow ${origin}/deploy-prompt.md. Unkey can create or connect PlanetScale Postgres and inject DATABASE_URL for each deployment. Run migrations separately with a schema owner before deploying. You can also use your own Postgres.`,
     "",
   ];
   for (const s of sections) {

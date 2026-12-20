@@ -1,49 +1,41 @@
-// The prompt a coding agent follows to deploy Keyring on Unkey through
-// Unkey's MCP server. The landing page shows it with a copy button, and
-// /deploy-prompt.md serves it as plain Markdown for agents.
-export const deployPrompt = `Deploy Keyring, an open source CRM (https://github.com/unkeyed/keyring), to Unkey for me, using Unkey's MCP server. The repository's docs/deploy-unkey.md is the reference for Keyring's settings.
+import { origin, repo } from "./site";
 
-0. Connect to Unkey
-   Check that Unkey's MCP tools are available (for example projects.listProjects). If they are not:
-   - Claude Code: run  claude mcp add --transport http unkey https://mcp.unkey.com
-     then tell me to run /mcp, choose unkey, and Authenticate. MCP tools load when a session starts, so if they still do not appear, tell me to restart the session and paste this prompt again.
-   - Any other agent: tell me to follow https://mcp.unkey.com/install and stop until I say it is done.
-   Signing in opens Unkey in my browser, where I can also create an account. Do every Unkey step below through the MCP tools.
+export const unkeyMcpCommand = "claude mcp add --transport http unkey https://mcp.unkey.com";
 
-1. Ask me
-   - For a Postgres connection URL (Neon, Supabase, PlanetScale Postgres, RDS or similar), ideally in AWS us-east-1. If the provider gives a read/write role and a separate admin role, ask for both URLs.
-   - Whether I want enrichment, and if so for a context.dev API key.
+// The landing page, clipboard and /deploy-prompt.md share one set of instructions.
+export const deployPrompt = `Deploy Keyring on Unkey. Use Unkey’s MCP tools to create or connect PlanetScale Postgres unless I choose my own Postgres. Follow ${origin}/docs/deploy-unkey.md.
 
-2. Fork Keyring
-   Run  gh repo fork unkeyed/keyring --clone  and note the fork as owner/keyring.
+1. Connect to Unkey
+Check for unkey_v2_projects_list_projects. If missing, help me add Unkey. For Claude Code, run the following in a terminal and have me authorize unkey in /mcp. For other agents, use https://mcp.unkey.com/install.
+    ${unkeyMcpCommand}
+Confirm the workspace, Compute plan, database choice and region. Ask before incurring charges. Keep credentials and setup links out of chat, source control and command history.
 
-3. Create the project and app on Unkey
-   - Create a project with slug keyring (projects.createProject).
-   - Create an app with slug default, sourced from my fork's default branch (apps.createApp with git.repository). If Unkey's GitHub App cannot see the fork, get the install link with github.installApp, give it to me, and retry once I have granted access.
-   - On the production environment (environments.updateSettings): Dockerfile "Dockerfile", root directory ".", port 8080, health check GET /healthz, and regions set to us-east-1 with 1 replica. The default region may be elsewhere, so set it explicitly.
+2. Prepare the app
+Inspect existing projects, apps, connections and variable names. Reuse only a matching installation I approve. Preserve existing data, settings and secrets.
+Pin the latest stable release at ${repo}/releases/latest. Set IMAGE to ghcr.io/unkeyed/keyring:<version> without the leading v. Use this exact image for migrations and deployment.
+For a fresh install, create project keyring and app default (name Keyring, oci.image set to IMAGE). Configure production for public ingress, port 8080, GET /healthz and one replica near the database. Leave PORT to Unkey.
 
-4. Set production variables (environments.setEnvironmentVariables), every secret as writeonly
-   - DATABASE_URL: the read/write URL.
-   - ENCRYPTION_KEY: generate with  openssl rand -base64 32. Save it to ~/.keyring-encryption-key with chmod 600 and tell me to copy it into my password manager. Unkey cannot show a writeonly value again, and Keyring cannot read its stored secrets without it.
-   - SETUP_TOKEN: generate with  openssl rand -hex 32.
-   - CLIENT_IP_HEADER: X-Forwarded-For. Unkey's gateway sets it to the real client address, so Keyring throttles each client separately.
-   - CONTEXT_DEV_API_KEY: only if I gave one.
-   Do not set PORT. Never print a database password, and never write a secret into the repository.
+3. Connect Postgres
+For external Postgres, have me set DATABASE_URL as a sensitive production variable and skip to step 4. Otherwise, use Unkey’s PlanetScale integration.
+List project databases and linked organizations. If needed, use unkey_v2_integrations_planetscale_connect_account and give me the authorization URL for a workspace admin. Recheck access. If the integration is unavailable, offer the Databases page or my own Postgres.
+Existing database — confirm it is dedicated to Keyring. Reuse its project entry or find it with unkey_v2_integrations_planetscale_list_organization_databases and attach it with unkey_v2_databases_connect_database.
+New database — list regions and cluster sizes for engine postgresql. Show the organization, database name, region, non-development size, single or HA and monthly price or pricing link. PlanetScale bills immediately. Get my approval before calling unkey_v2_databases_create_database. On an uncertain result, check both inventories before retrying. Connect any database already created for this request.
+Wait for a ready database and production branch via unkey_v2_databases_list_databases and unkey_v2_databases_list_branches. Check for an existing connection or variable conflict. Never disconnect or overwrite one without approval.
+Call unkey_v2_connections_create_connection with project, app, environment "production", resourceType "planetscale_database" and the returned psdb_ ID as resourceId. Use the actual branch ID in config.
+    {"planetscaleDatabase":{"branch":"<branch-id>","envVars":{"url":"DATABASE_URL"}}}
+Unkey injects DATABASE_URL for each deployment. Never set it manually for a connected database. Keep preview off the production branch.
 
-5. Migrations
-   If I gave a separate admin URL, apply the migrations from the clone before the first deploy and keep the admin URL off Unkey:
-     MIGRATION_DATABASE_URL='the admin url' go run ./cmd/keyring migrate
-   Otherwise DATABASE_URL must be able to create tables; Keyring migrates when it starts.
+4. Run migrations
+Unkey’s pooled and direct credentials cannot create tables. Use a separate direct credential with schema privileges on the same branch. Load it privately into MIGRATION_DATABASE_URL. Run the command below or guide me through running it privately. Wait for success.
+    docker run --rm -e MIGRATION_DATABASE_URL "$IMAGE" migrate
+Unset the variable and revoke the temporary credential. Keep it off the app. Repeat for upgrades with new migrations. Skip this step only if my external Postgres role can migrate on startup.
 
-6. Protect it at Unkey's gateway (gateway.setPolicies on production)
-   - Firewall, deny: request paths matching dotfiles and secrets (/.env, /.git, /.aws, /.ssh), backups and keys (.sql, .bak, .zip, .pem, .key), PHP and WordPress probes (.php, /wp-admin, /wp-login, /xmlrpc.php, /phpmyadmin, /cgi-bin) and appliance scanners (/actuator, /server-status, /HNAP1), case-insensitive. Never block /.well-known/, /v1/openapi.yaml, /setup/ or /invite/.
-   - Rate limits per remote IP: ^/oauth/(register|authorize)$ at 30 a minute, /auth/ at 120 a minute, /webhooks/ at 600 a minute.
+5. Configure production
+For a new install, generate ENCRYPTION_KEY with openssl rand -base64 32 and have me back it up in my password manager. Ask if I want context.dev enrichment before adding CONTEXT_DEV_API_KEY. Use writeonly secrets. If secure input is unavailable, have me enter them in Unkey. Never prune variables or rotate existing keys.
+Set CLIENT_IP_HEADER to X-Forwarded-For and PUBLIC_URL to the stable HTTPS origin if known. Let Keyring generate the setup link.
+Inspect gateway policies and preserve existing rules. On a fresh gateway, deny common dotfile, backup, PHP and WordPress probes. Keep /.well-known/, /v1/openapi.yaml, /setup/ and /invite/ accessible. Rate limit by remote IP per minute on /oauth/register and /oauth/authorize (30), /auth/ (120) and /webhooks/ (600).
 
-7. Deploy
-   - Create a deployment on production (deployments.createDeployment) and follow it with deployments.getDeployment and deployments.listBuildLogs until it is ready.
-   - Set PUBLIC_URL to the stable address without a deployment id, https://keyring-<workspace>.unkey.app, then deploy again. Variables and gateway policies only apply to a new deployment, and passkeys only work at PUBLIC_URL.
-
-8. Check and hand over
-   - PUBLIC_URL/healthz and PUBLIC_URL/auth/setup/SETUP_TOKEN both answer 200, and PUBLIC_URL/.env answers 403.
-   - Give me PUBLIC_URL/setup/SETUP_TOKEN to create the first account with a passkey. Tell me to add a second passkey under Settings > Account and to connect my auth provider under Settings > Providers.
-   - Finish with a short summary: the URL, the Unkey project, the variables you set, where the encryption key is saved, and anything you could not do.`;
+6. Deploy and verify
+Start production with unkey_v2_deployments_create_deployment_v3 and the pinned image. Follow unkey_v2_deployments_get_deployment until ready and isCurrent. Report failures without sharing secrets.
+Check PUBLIC_URL against the live domain. Avoid deployment-specific hostnames. If missing or incorrect, set it and redeploy before registration. Verify GET /healthz returns 200.
+Report the URL, project, image version, database, branch and checks. For a fresh install, direct me to the private setup link in the current deployment’s runtime logs. I’ll register a passkey, add a backup in Settings > Account and connect my auth provider in Settings > Providers.`;

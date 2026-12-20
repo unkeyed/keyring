@@ -594,7 +594,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 #deploy .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 #deploy .kicker svg, #deploy .lede { color: inherit; }
-#deploy .lede { max-width: 23em; }
+#deploy .lede { max-width: 23em; text-wrap: balance; }
 #deploy h2 { font-size: clamp(50px, 5.5vw, 84px); }
 .deploy-actions, .dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 36px; }
 #deploy .text-link { font-size: 15px; font-weight: 530; letter-spacing: -.018em; text-decoration-color: #15151166; }
@@ -626,7 +626,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ticket .steps { gap: 24px; margin-block: 28px; }
 .ticket .steps li { padding-left: 36px; }
 .ticket .steps h3 { font-size: 19px; }
-.ticket .steps p { margin-top: 5px; font-size: 15px; }
+.ticket .steps p { margin-top: 5px; font-size: 15px; text-wrap: pretty; }
 .ticket .command { margin-top: 14px; background: #eaeae5; padding: 8px; font-size: 12px; }
 #prompt-dialog {
   width: min(720px, 92vw);
@@ -653,10 +653,32 @@ html:has(#prompt-dialog[open]) { overflow: hidden; }
 #agent-prompt {
   padding: 24px;
   overflow: auto;
+  overflow-wrap: anywhere;
   overscroll-behavior: contain;
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -.012em;
+  color: var(--muted);
   outline-offset: -4px;
+}
+#agent-prompt > :first-child { color: var(--fg); }
+#agent-prompt h4 {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px dashed #b6b6ac;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  color: var(--fg);
+}
+#agent-prompt > :not(:first-child, h4) { margin-top: 10px; }
+#agent-prompt pre {
+  white-space: normal;
+  background: #eaeae5;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--fg);
 }
 .toast {
   position: fixed;

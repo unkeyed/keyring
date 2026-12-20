@@ -68,7 +68,7 @@ Compose publishes Keyring and Postgres on `127.0.0.1` only. To reach Keyring fro
 
 ## Run it on any container host
 
-Use the prebuilt image `ghcr.io/unkeyed/keyring` on any host that runs containers, such as Fly.io, Railway, Render, Kubernetes, or a VM with Docker. Each release is tagged with its version, for example `ghcr.io/unkeyed/keyring:0.1.0`, and the newest release is also `latest`. The image is built for `linux/amd64` and `linux/arm64`.
+Use the prebuilt image `ghcr.io/unkeyed/keyring` on any host that runs containers, such as Fly.io, Railway, Render, Kubernetes, or a VM with Docker. Each release is tagged with its version, for example `ghcr.io/unkeyed/keyring:0.2.0`, and the newest release is also `latest`. The image is built for `linux/amd64` and `linux/arm64`.
 
 1. Create a Postgres database that the host can reach, and copy its connection URL.
 2. Start the container with `DATABASE_URL`, the HTTPS URL people will open Keyring at as `PUBLIC_URL`, and an `ENCRYPTION_KEY` from `openssl rand -base64 32` that you store with your other secrets:
