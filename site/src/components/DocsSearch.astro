@@ -1,15 +1,15 @@
 ---
-import { headings, label, sectionOf, title, type Doc } from "../lib/docs";
-import { summaries } from "../lib/site";
+import { headings, label, title, type Doc } from "../lib/docs";
+import { guidePage, guides } from "../lib/site";
 
 interface Props { docs: Doc[]; compact?: boolean }
 const { docs, compact } = Astro.props;
 
 // Only guide titles and sections are indexed. No third-party search service.
 const entries = docs.flatMap((doc) => {
-  const href = `/docs/${doc.id}`;
+  const { path: href, section, headline } = guidePage(doc.id);
   return [
-    { href, name: title(doc), group: sectionOf(doc.id), keywords: `${label(doc)} ${summaries[doc.id] ?? ""}` },
+    { href, name: title(doc), group: section, keywords: `${label(doc)} ${headline} ${guides[doc.id].summary}` },
     ...headings(doc).filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({
       href: `${href}#${h.slug}`, name: h.text, group: label(doc), keywords: "",
     })),
@@ -31,7 +31,7 @@ const entries = docs.flatMap((doc) => {
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>
     </button>
   </div>
-  <div id="guide-results" role="listbox" aria-label="Search results">
+  <div id="guide-results" role="listbox" aria-label="Search results" data-nosnippet>
     {entries.map(({ href, name, group, keywords }, index) => (
       <a role="option" id={`result-${index}`} href={href} data-keywords={keywords || undefined} tabindex="-1">
         <span>{name}</span>

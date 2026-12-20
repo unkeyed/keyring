@@ -1,0 +1,35 @@
+---
+import { docsIndex, home, origin, socialImage, type Page } from "../lib/site";
+import { structuredData } from "../lib/structured-data";
+
+interface Props { page: Page }
+const { page } = Astro.props;
+const { title, description, path } = page;
+const article = path !== home.path && path !== docsIndex.path;
+const url = origin + path;
+const image = socialImage(page);
+const imageURL = `${origin}${image.path}?v=${import.meta.env.CARD_VERSIONS[image.path]}`;
+const schema = structuredData(page, imageURL);
+---
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href={url} />
+{article && <link rel="alternate" type="text/markdown" href={`${url}.md`} />}
+<link rel="alternate" type="text/plain" title="llms.txt" href={`${origin}/llms.txt`} />
+<meta property="og:type" content={article ? "article" : "website"} />
+{article && <meta property="article:section" content={page.section} />}
+<meta property="og:site_name" content="Keyring" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:type" content={image.type} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={image.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={image.alt} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />

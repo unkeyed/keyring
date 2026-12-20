@@ -6,24 +6,16 @@ import Label from "../components/Label.astro";
 import Contacts from "../components/Contacts.astro";
 import Providers from "../components/Providers.astro";
 import "../styles/home.css";
-import { summary, title } from "../lib/site";
+import { home } from "../lib/site";
 ---
-<Base
-  title={title}
-  description={summary}
-  ogDescription="Turn sign-ups into contacts in a CRM you run yourself. Look up job titles and company details, then share them with your team and AI agents."
-  twitterDescription="An open source CRM you run yourself. MIT licensed. Deploy it on Unkey in one prompt."
-  path="/"
-  bodyClass="home"
-  markdown="/llms.txt"
->
+<Base page={home}>
 <main id="top">
   <div class="hero">
     <div class="wrap">
       <div class="hero-copy">
-        <Label>Open source CRM</Label>
+        <Label>{home.section}</Label>
         <h1>Know who<br /> signs up<span>.</span></h1>
-        <p class="lede">Keyring turns sign-ups into contacts. Look up job titles and companies in a self‑hosted CRM for your team and AI agents.</p>
+        <p class="lede">Keyring is a self-hosted CRM that turns product sign-ups into contacts. See where people work and follow up with your team or AI agents.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#deploy">Deploy on Unkey
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
@@ -58,7 +50,7 @@ import { summary, title } from "../lib/site";
       <ol class="steps">
         <li>
           <h3>Connect your auth provider</h3>
-          <p>Paste one webhook URL into your <a href="#providers">auth provider</a> or send sign-ups to <code>POST /v1/signups</code>. Keyring turns each email into a contact.</p>
+          <p>Choose your <a href="#providers">auth provider</a> for setup instructions or send sign-ups from your backend with <a href="/docs/agents#use-the-rest-api"><code>POST /v1/signups</code></a>. Each email becomes a contact.</p>
         </li>
         <li>
           <h3>Get the details</h3>
@@ -66,7 +58,7 @@ import { summary, title } from "../lib/site";
         </li>
         <li>
           <h3>Pick up the conversation</h3>
-          <p>Your team can add notes, tag contacts and move companies through your pipeline. <a href="#agents">See how an agent finds the same contact.</a></p>
+          <p>Your team can <a href="/docs/workspace">add notes, tag contacts</a> and move companies through your pipeline. <a href="#agents">See how an agent finds the same contact.</a></p>
         </li>
       </ol>
     </div>
@@ -91,19 +83,19 @@ import { summary, title } from "../lib/site";
         <h2>You keep the keys.</h2>
         <div class="controls">
           <details name="features" open>
-            <summary>Host it anywhere</summary>
-            <p><a href="#deploy">Deploy Keyring and Postgres on Unkey</a> or <a href="/docs/self-hosting">run them yourself</a> with Docker. Keyring is MIT licensed, with no per-seat fees.</p>
+            <summary>Where can I host Keyring?</summary>
+            <p>Run Keyring with <a href="/docs/self-hosting">Docker and Postgres on your own server</a> or <a href="#deploy">deploy on Unkey</a>. The software is free under the MIT license. Hosting costs depend on your provider.</p>
           </details>
           <details name="features">
-            <summary>Keep one record per person</summary>
-            <p>Keyring verifies webhook signatures and ignores repeat deliveries. If someone signs up through two providers with the same email, you still see one contact.</p>
+            <summary>What if someone signs up twice?</summary>
+            <p>Keyring keeps one contact per email address, even when someone signs up through two providers. It verifies incoming webhooks and ignores repeat deliveries.</p>
           </details>
           <details name="features">
-            <summary>Set a budget for enrichment</summary>
-            <p>Choose a <a href="/docs/configuration#enrichment_daily_limit">daily limit</a> for context.dev lookups. Keyring skips personal email domains like Gmail and leaves fields you’ve edited alone.</p>
+            <summary>Can I limit enrichment costs?</summary>
+            <p>Enrichment is optional. Set a <a href="/docs/configuration#enrichment_daily_limit">daily limit</a> for context.dev lookups. Keyring skips personal email domains like Gmail and leaves fields you’ve edited alone.</p>
           </details>
           <details name="features">
-            <summary>Choose how your team signs in</summary>
+            <summary>How does my team sign in?</summary>
             <p>Start with a passkey or connect Google, GitHub or your own OIDC provider. Keyring encrypts webhook secrets at rest and supports <a href="/docs/sign-in">two-factor sign-in</a>.</p>
           </details>
         </div>

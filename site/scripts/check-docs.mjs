@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import GithubSlugger from "github-slugger";
-import { sections } from "../src/lib/site.ts";
+import { guidePage, guides, sections, socialImage } from "../src/lib/site.ts";
 
 const dir = process.argv[2] ?? "../docs";
 const problems = [];
@@ -24,6 +24,15 @@ const slugs = list(dir);
 const listed = sections.flatMap((s) => s.pages);
 for (const s of slugs) if (!listed.includes(s)) problems.push(`docs/${s}.md is not in the sidebar in src/lib/site.ts`);
 for (const s of listed) if (!slugs.includes(s)) problems.push(`the sidebar lists ${s}, but docs/${s}.md does not exist`);
+for (const s of listed) {
+  const guide = guides[s];
+  if (!guide?.headline || !guide.summary || !guide.description) {
+    problems.push(`missing guide metadata for ${s} in src/lib/site.ts`);
+    continue;
+  }
+  const image = socialImage(guidePage(s));
+  if (!fs.existsSync(new URL(`../public${image.path}`, import.meta.url))) problems.push(`missing preview for ${s}, run npm run social`);
+}
 
 // prose drops fenced code, where links and headings are only text.
 const prose = (src) => src.replace(/^(```|~~~)[\s\S]*?^\1/gm, "");

@@ -30,7 +30,7 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-export const onRequest = defineMiddleware(async (_context, next) => {
+export const onRequest = defineMiddleware(async ({ request, url }, next) => {
   const response = await next();
   const type = response.headers.get("Content-Type") ?? "";
   const isHTML = type.startsWith("text/html");
@@ -48,8 +48,22 @@ export const onRequest = defineMiddleware(async (_context, next) => {
   h.set("Referrer-Policy", "strict-origin-when-cross-origin");
   h.set("X-Frame-Options", "DENY");
   if (!h.has("Cache-Control")) {
-    // Pages and text revalidate so a deploy shows at once; text is small.
+    // Pages revalidate on every visit. Text endpoints cache for five minutes.
     h.set("Cache-Control", isHTML ? "no-cache" : "public, max-age=300");
+  }
+
+  // The gateway serves these responses as-is. Compress the public pages and
+  // guides after inserting analytics. Leave small control files untouched.
+  const guide = type.startsWith("text/markdown") || url.pathname === "/llms.txt" || url.pathname === "/llms-full.txt";
+  if (import.meta.env.PROD && (isHTML || guide) && out.status === 200 && !h.has("Content-Encoding")) {
+    h.append("Vary", "Accept-Encoding");
+    const encodings = request.headers.get("Accept-Encoding") ?? "";
+    if (/(?:^|,)\s*gzip\s*(?:,|$)/i.test(encodings)) {
+      h.set("Content-Encoding", "gzip");
+      h.delete("Content-Length");
+      const body = out.body?.pipeThrough(new CompressionStream("gzip"));
+      return new Response(body, { status: out.status, headers: h });
+    }
   }
   return out;
 });

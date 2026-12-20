@@ -5,7 +5,9 @@
   "description": "kyring.dev: the landing page and docs, built and served by Astro.",
   "scripts": {
     "dev": "astro dev",
+    "social": "node scripts/render-social.mjs",
     "check-docs": "node scripts/check-docs.mjs ../docs",
+    "check-seo": "node scripts/check-seo.mjs",
     "build": "node scripts/check-docs.mjs ../docs && astro build",
     "start": "node start.mjs"
   },
@@ -16,6 +18,7 @@
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "github-slugger": "2.0.0"
+    "github-slugger": "2.0.0",
+    "playwright": "1.65.1"
   }
 }

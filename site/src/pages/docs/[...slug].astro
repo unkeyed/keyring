@@ -5,18 +5,20 @@ import DocsSearch from "../../components/DocsSearch.astro";
 import DocsSidebar from "../../components/DocsSidebar.astro";
 import Label from "../../components/Label.astro";
 import "../../styles/docs.css";
-import { allDocs, description, headings, html, label, sectionOf, title } from "../../lib/docs";
-import { repo } from "../../lib/site";
+import { allDocs, headings, html, label } from "../../lib/docs";
+import { guidePage, repo } from "../../lib/site";
 
 const docs = await allDocs();
 const doc = docs.find((d) => d.id === Astro.params.slug?.replace(/\/$/, ""));
 if (!doc) return Astro.rewrite("/404");
+const page = guidePage(doc.id);
+if (Astro.url.pathname !== page.path) return Astro.redirect(page.path + Astro.url.search, 301);
 const toc = headings(doc).filter((h) => h.depth === 2);
 const index = docs.indexOf(doc);
 const previous = docs[index - 1];
 const next = docs[index + 1];
 ---
-<Base title={`${title(doc)} · Keyring docs`} description={description(doc)} path={`/docs/${doc.id}`} type="article" markdown={`/docs/${doc.id}.md`} bodyClass="docs" docs>
+<Base page={page}>
   <main class="wrap docs-layout">
     <aside class="docs-side">
       <DocsSearch docs={docs} compact />
@@ -40,7 +42,7 @@ const next = docs[index + 1];
       )}
     </div>
     <article class="docs-main" id="top">
-      <Label>{sectionOf(doc.id)}</Label>
+      <Label>{page.section}</Label>
       <div class="prose" set:html={html(doc)} />
       <div class="docs-edit">
         <a href={`/docs/${doc.id}.md`}>View as Markdown</a>

@@ -1,5 +1,5 @@
-// Turns a docs/*.md entry into what the site serves: its title, a one-line
-// description, the HTML with site links and heading anchors, and the raw
+// Turns a docs/*.md entry into what the site serves: its title,
+// the HTML with site links and heading anchors, and the raw
 // Markdown with absolute links for agents.
 import type { MarkdownHeading } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
@@ -24,19 +24,6 @@ export function title(doc: Doc): string {
 
 export function label(doc: Doc): string {
   return labels[doc.id] ?? title(doc).replace(/^(Connect|Set up|Use) /, "");
-}
-
-export function sectionOf(id: string): string {
-  return sections.find((s) => s.pages.includes(id))?.title ?? "Docs";
-}
-
-// description is the first paragraph of prose, without Markdown syntax,
-// cut to a sentence-sized length.
-export function description(doc: Doc): string {
-  const block =
-    (doc.body ?? "").split(/\n\s*\n/).find((b) => b.trim() && !/^\s*(#|```|\||>|-|\*|\d+\.|<)/.test(b)) ?? "";
-  const text = block.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
-  return text.length > 200 ? text.slice(0, 197).replace(/\s+\S*$/, "") + "…" : text;
 }
 
 // resolve maps a link written in docs/<from>.md to where it points. Another

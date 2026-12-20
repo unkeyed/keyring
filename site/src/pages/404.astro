@@ -4,7 +4,7 @@ import KeyTag from "../components/KeyTag.astro";
 import Label from "../components/Label.astro";
 Astro.response.status = 404;
 ---
-<Base title="Page not found · Keyring" description="This page does not exist." path={Astro.url.pathname}>
+<Base page={null}>
   <main id="top" class="wrap">
     <div>
       <Label>Error 404</Label>

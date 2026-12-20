@@ -57,7 +57,7 @@ const promptLines = deployPrompt.split("\n").map((line) => line + "\n");
         </button>
       </form>
     </div>
-    <div id="agent-prompt" tabindex="0" role="region" aria-label="Agent prompt">
+    <div id="agent-prompt" tabindex="0" role="region" aria-label="Agent prompt" data-nosnippet>
       {promptLines.map((line) => {
         if (line === "\n") return line;
         if (/^\d+\. /.test(line)) return <h4>{line}</h4>;

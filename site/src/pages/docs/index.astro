@@ -4,14 +4,15 @@ import DocsSearch from "../../components/DocsSearch.astro";
 import GuideIcon from "../../components/GuideIcon.astro";
 import KeyTag from "../../components/KeyTag.astro";
 import Label from "../../components/Label.astro";
-import { allDocs, description, label } from "../../lib/docs";
-import { sections, summaries } from "../../lib/site";
+import { allDocs, label } from "../../lib/docs";
+import { docsIndex, guides, sections } from "../../lib/site";
 
+if (Astro.url.pathname !== docsIndex.path) return Astro.redirect(docsIndex.path + Astro.url.search, 301);
 const docs = await allDocs();
 const byId = new Map(docs.map((d) => [d.id, d]));
 const intro = "Run Keyring yourself or on Unkey, connect your auth provider, and give agents access to your CRM.";
 ---
-<Base title="Documentation · Keyring" description={intro} path="/docs/" markdown="/llms.txt" bodyClass="docs" docs>
+<Base page={docsIndex}>
   <main id="top" class="wrap">
     <div class="docs-intro">
       <div>
@@ -36,7 +37,7 @@ const intro = "Run Keyring yourself or on Unkey, connect your auth provider, and
                     <span class="icon"><GuideIcon id={id} /></span>
                     <span>
                       <strong>{label(doc)}</strong>
-                      <span class="summary">{summaries[id] ?? description(doc)}</span>
+                      <span class="summary">{guides[id].summary}</span>
                     </span>
                     <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
                   </a>

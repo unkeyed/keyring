@@ -36,7 +36,11 @@ To build the binary with the UI inside, run `make build`. The result is `bin/key
 
 The Astro site renders the guides from `docs/`. Run `npm ci` and `npm run dev` in `site/` to preview the homepage, docs, and error page. Run `npm run build` there to check the guide list, links, and section anchors and build the production site.
 
-For a new guide, add its path and short summary to `site/src/lib/site.ts`. The directory, sidebar, search, and previous and next links use the same reading order.
+For a new guide, add its path to `sections` and its headline, short summary and search description to `guides` in `site/src/lib/site.ts`. The directory, sidebar, search, sitemap and Markdown index share the same reading order.
+
+After changing a headline, illustration, icon or `site/og-image.html`, run `npm run social` in `site/` and commit the updated images in `public/`. This uses Chrome and the local fonts. The production build versions each preview URL from the image contents.
+
+CI runs `npm run check-seo` after `npm run build` in `site/` to crawl the production build in Chrome with JavaScript disabled. It checks the crawler rules, sitemap, metadata, social images, Markdown and missing pages.
 
 ## Check your change
 

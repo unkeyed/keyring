@@ -49,7 +49,7 @@ const first = examples[0];
       <pre id="mcp-command">{command}</pre>
       <CopyButton compact target="mcp-command" label="Copy Claude Code command" />
     </div>
-    <div class="transcript">
+    <div class="transcript" data-nosnippet>
       <p class="question"><span aria-hidden="true">›</span><span data-field="question">{first.question}</span></p>
       <p class="tool-call">search_contacts(<wbr /><span data-field="query">{first.query}</span>)</p>
       <div class="answer">
@@ -63,7 +63,7 @@ const first = examples[0];
       <pre id="rest-command" data-field="request">{first.request}</pre>
       <CopyButton compact target="rest-command" label="Copy REST request" />
     </div>
-    <div class="transcript">
+    <div class="transcript" data-nosnippet>
       <p class="tool-call">200 OK · Response excerpt</p>
       <pre data-field="response">{first.response}</pre>
     </div>

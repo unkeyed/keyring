@@ -1,6 +1,5 @@
 <!doctype html>
-<!-- Source for public/og.png. After npm ci in site/,
-     capture this file at 1200 x 630 (1x) once document.fonts.ready resolves. -->
+<!-- Source for the 1200 × 630 link previews. Run npm run social in site/. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -17,62 +16,108 @@
     src: url("./node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
   }
   body {
-    box-sizing: border-box;
-    width: 1200px;
-    height: 630px;
+    --paper: #f8f8f5;
+    --ink: #171715;
+    --dot: #b3b3aa;
+    --accent: #ff510b;
     margin: 0;
+    height: 100vh;
     overflow: hidden;
-    position: relative;
-    padding: 56px 72px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    font: 450 22px/1 Inter, sans-serif;
-    background: #f8f8f5;
-    color: #171715;
+    background: var(--paper);
+    color: var(--ink);
+    font: 450 24px/1 Inter, sans-serif;
   }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 655; font-size: 34px; letter-spacing: -.062em; }
-  .brand img { width: 1.4em; height: auto; }
-  .category { display: flex; align-items: center; gap: 12px; font: 500 17px/1 JetBrains, monospace; text-transform: uppercase; letter-spacing: .07em; }
-  .category svg, h1 span { color: #ff510b; }
-  h1 { margin: 24px 0 0 -.06em; font: 560 115px/.95 Inter, sans-serif; letter-spacing: -.067em; }
-  footer { display: flex; gap: 22px; align-items: center; color: #565650; letter-spacing: -.03em; }
-  footer b { color: #171715; font-weight: 585; }
-  footer i { width: 5px; height: 5px; border-radius: 50%; background: #ff510b; }
-  body::before {
+  .brand, .category, footer { display: flex; align-items: center; }
+  .brand {
+    position: absolute;
+    top: 56px;
+    left: 66px;
+    gap: 10px;
+    font-weight: 655;
+    font-size: 40px;
+    letter-spacing: -.062em;
+  }
+  main {
+    position: absolute;
+    left: 72px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 580px;
+  }
+  .category {
+    gap: 12px;
+    font: 500 18px/1 JetBrains, monospace;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+  .category svg, h1::after { color: var(--accent); }
+  h1 {
+    font: 560 112px/.99 Inter, sans-serif;
+    letter-spacing: -.065em;
+    text-wrap: balance;
+    margin: 24px 0 0 -.054em;
+  }
+  h1::after { content: "."; }
+  footer {
+    position: absolute;
+    bottom: 64px;
+    left: 72px;
+    gap: 18px;
+    font-weight: 535;
+    letter-spacing: -.035em;
+  }
+  footer::before {
+    content: "";
+    width: 88px;
+    height: 26px;
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 8px, currentColor 8px 12px, transparent 12px 14px, currentColor 14px 15px, transparent 15px 19px);
+  }
+  aside {
+    position: absolute;
+    z-index: -1;
+    right: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 470px;
+  }
+  aside::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -6% -10% -6% 42%;
-    background: radial-gradient(#b3b3aa 1px, transparent 1.2px) center / 18px 18px;
+    inset: -34%;
+    background: radial-gradient(var(--dot) 1px, transparent 1.3px) center / 18px 18px;
     mask-image: radial-gradient(ellipse, black 20%, transparent 70%);
   }
-  .cards {
-    position: absolute;
-    top: 67px;
-    right: 64px;
-    width: 486px;
-    transform: rotate(2deg);
-    filter: drop-shadow(1px 12px 12px #331f0b17) drop-shadow(7px 32px 24px #352d2029);
+  aside img {
+    width: 100%;
+    display: block;
+    transform: rotate(5deg);
+    filter: drop-shadow(1px 10px 12px #331f0b17) drop-shadow(6px 28px 26px #352d2029);
   }
+  .cards main { width: 550px; }
+  .cards h1 { font-size: 119px; line-height: .95; letter-spacing: -.067em; }
+  .cards aside { width: 492px; right: 56px; }
+  .cards aside img { transform: rotate(2deg); }
+  .lock { --paper: #171715; --ink: #fafaf7; --dot: #f9b58466; }
+  .lock aside { background: radial-gradient(ellipse, #fd5c0d44, transparent 70%); }
+  .lock aside img { transform: none; filter: none; }
+  .workspace main { width: 545px; }
+  .workspace aside { width: 432px; right: 72px; top: 72px; transform: none; }
+  .workspace aside img { transform: rotate(-3deg); border-radius: 26px; border: 1px solid #deded8; }
 </style>
 </head>
-<body>
-  <div class="brand">
-    <img src="public/favicon.svg" width="48" height="48" alt="" />
-    keyring
-  </div>
+<body class="cards">
+  <div class="brand"><img src="public/favicon.svg" width="56" height="56" alt="" />keyring</div>
   <main>
     <div class="category">
-      <svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true">
         <path d="M10 0v20M1.34 5l17.32 10M1.34 15 18.66 5" stroke="currentColor" stroke-width="3.6" />
       </svg>
-      Open source CRM
+      <span>Open source CRM</span>
     </div>
-    <h1>Know who<br />signs up<span>.</span></h1>
+    <h1>Know who signs up</h1>
   </main>
-  <footer><b>kyring.dev</b><i></i>Deploy on Unkey in one prompt</footer>
-  <img class="cards" src="public/contact-cards.webp" alt="Maya Reyes, Staff Engineer at Northwind, on a stack of contact cards" />
+  <footer>kyring.dev</footer>
+  <aside><img src="public/contact-cards.webp" alt="" /></aside>
 </body>
 </html>
