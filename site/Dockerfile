@@ -16,6 +16,9 @@ COPY site/package.json site/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /repo/site/dist ./dist
 COPY site/start.mjs ./
+# Synced checkouts can give copied assets mode 0600. Keep them root-owned
+# and readable by the unprivileged server.
+RUN chmod -R a+rX dist start.mjs package.json
 USER node
 EXPOSE 8080
 CMD ["node", "start.mjs"]

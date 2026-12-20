@@ -1,0 +1,27 @@
+---
+import { signups } from "../lib/signups";
+---
+<div class="contact-scene">
+  <div class="contacts">
+    <div class="contacts-title">
+      <h3>New sign-ups</h3>
+      <span class="caption">Sample data</span>
+    </div>
+    {signups.map((contact, i) => (
+      <details class="contact" name="contacts" open={i === 0}>
+        <summary>
+          <span class="avatar" data-portrait={i} aria-hidden="true"></span>
+          <span class="identity">{contact.name}<small>{contact.email}</small></span>
+          <span class="source">{contact.provider}</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </summary>
+        <dl>
+          <div><dt>Job title</dt><dd>{contact.role}</dd></div>
+          <div><dt>Company</dt><dd>{contact.company}</dd></div>
+          <div><dt>Location</dt><dd>{contact.location}</dd></div>
+          <div><dt>Employees</dt><dd>{contact.size}</dd></div>
+        </dl>
+      </details>
+    ))}
+  </div>
+</div>

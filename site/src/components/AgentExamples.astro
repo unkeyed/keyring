@@ -1,0 +1,71 @@
+---
+import CopyButton from "./CopyButton.astro";
+import { signups } from "../lib/signups";
+
+const command = "claude mcp add --transport http keyring \\\n  https://crm.example.com/mcp";
+const examples = signups.map(({ name, email, role, company }) => {
+  const domain = email.split("@")[1];
+  return {
+    name,
+    company,
+    question: `Who signed up from ${company}?`,
+    query: `query="${domain}"`,
+    description: `${role} at ${company}`,
+    request: `curl "https://crm.example.com/v1/contacts?q=${domain}" \\\n  -H "Authorization: Bearer $KEYRING_API_KEY"`,
+    response: `{
+  "items": [{
+    "name": "${name}",
+    "title": "${role}",
+    "email": "${email}"
+  }]
+}`,
+  };
+});
+const first = examples[0];
+---
+<div class="terminal">
+  <div class="example-bar">
+    <div class="protocol" role="radiogroup" aria-label="Integration example">
+      <label>
+        <input type="radio" name="protocol" value="mcp" checked />
+        MCP
+      </label>
+      <label>
+        <input type="radio" name="protocol" value="rest" />
+        REST API
+      </label>
+    </div>
+    <div class="sample-company" hidden>
+      <select aria-label="Sample company">
+        {examples.map((example) => (
+          <option data-example={JSON.stringify(example)}>{example.company}</option>
+        ))}
+      </select>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+    </div>
+  </div>
+  <div class="example mcp">
+    <div class="command">
+      <pre id="mcp-command">{command}</pre>
+      <CopyButton compact target="mcp-command" label="Copy Claude Code command" />
+    </div>
+    <div class="transcript">
+      <p class="question"><span aria-hidden="true">›</span><span data-field="question">{first.question}</span></p>
+      <p class="tool-call">search_contacts(<wbr /><span data-field="query">{first.query}</span>)</p>
+      <div class="answer">
+        <span class="avatar" data-portrait="0" aria-hidden="true"></span>
+        <p><b data-field="name">{first.name}</b><br /><span data-field="description">{first.description}</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="example rest">
+    <div class="command">
+      <pre id="rest-command" data-field="request">{first.request}</pre>
+      <CopyButton compact target="rest-command" label="Copy REST request" />
+    </div>
+    <div class="transcript">
+      <p class="tool-call">200 OK · Response excerpt</p>
+      <pre data-field="response">{first.response}</pre>
+    </div>
+  </div>
+</div>

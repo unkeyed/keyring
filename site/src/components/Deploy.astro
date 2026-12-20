@@ -1,0 +1,62 @@
+---
+import CopyButton from "./CopyButton.astro";
+import Label from "./Label.astro";
+import Mark from "./Mark.astro";
+import { deployPrompt } from "../lib/prompt";
+---
+<section id="deploy">
+  <div class="wrap pair">
+    <div>
+      <Label>Deploy on Unkey</Label>
+      <h2>Go live with<br /> one prompt.</h2>
+      <p class="lede">Your coding agent sets up Keyring on Unkey. You provide a Postgres URL and approve the deployment.</p>
+      <div class="deploy-actions">
+        <CopyButton target="agent-prompt" label="Copy deploy prompt" />
+        <a class="text-link" href="/deploy-prompt.md" id="preview-prompt">Read the prompt</a>
+      </div>
+      <a class="guide" href="/docs/self-hosting">Self-host with Docker
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+      </a>
+    </div>
+    <div class="ticket">
+      <div class="ticket-head"><Mark /><span class="caption">Setup guide</span></div>
+      <ol class="steps">
+        <li>
+          <h3>Connect Unkey to your agent</h3>
+          <p>Run this in Claude Code or <a href="https://mcp.unkey.com/install">use another agent</a>.</p>
+          <div class="command">
+            <pre id="unkey-command">claude mcp add --transport http unkey https://mcp.unkey.com</pre>
+            <CopyButton compact target="unkey-command" label="Copy Unkey MCP command" />
+          </div>
+        </li>
+        <li>
+          <h3>Paste the deploy prompt</h3>
+          <p>Sign in to Unkey or <a href="https://app.unkey.com">create a free account</a>. Your agent will ask for your database URL.</p>
+        </li>
+        <li>
+          <h3>Open your Keyring link</h3>
+          <p>Register a passkey and connect your auth provider to start receiving sign-ups.</p>
+        </li>
+      </ol>
+      <div class="ticket-foot">
+        <span class="barcode" aria-hidden="true"></span>
+        <a class="text-link" href="/docs/deploy-unkey">Full guide</a>
+      </div>
+    </div>
+  </div>
+  <dialog id="prompt-dialog" aria-labelledby="prompt-title">
+    <div class="dialog-bar">
+      <h3 id="prompt-title">Deploy Keyring on Unkey</h3>
+      <form method="dialog">
+        <button class="close" aria-label="Close prompt" autofocus>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>
+        </button>
+      </form>
+    </div>
+    <pre id="agent-prompt" tabindex="0" role="region" aria-label="Agent prompt">{deployPrompt}</pre>
+    <div class="dialog-actions">
+      <a class="text-link" href="/deploy-prompt.md">View Markdown</a>
+      <CopyButton target="agent-prompt" label="Copy deploy prompt" />
+    </div>
+  </dialog>
+</section>

@@ -3,9 +3,9 @@
 export const origin = "https://kyring.dev";
 export const repo = "https://github.com/unkeyed/keyring";
 
-export const title = "Keyring: everyone you deal with, kept in one place";
+export const title = "Keyring · Open source CRM for product sign-ups";
 export const summary =
-  "Keyring is an open source CRM you run yourself. Every sign-up from your auth provider becomes a contact with a job title and a company, ready for your team and your agents.";
+  "Keyring turns sign-ups from your auth provider into contacts. Add job titles and company details for your team and AI agents in a CRM you run yourself.";
 
 // The docs sidebar, in reading order. scripts/check-docs.mjs fails the build
 // when a file under docs/ is missing here or a listed page does not exist.
