@@ -112,6 +112,9 @@ code, pre, kbd { font-family: var(--mono); }
 .btn-github .out { width: 13px; height: 13px; }
 .btn-github:hover { color: var(--bg); background: var(--fg); border-color: var(--fg); }
 .mobile-menu { display: none; }
+/* iOS Safari can leave the closed panel painted on screen when details hides it
+   with content-visibility. .nav-links already uses display: none, which repaints. */
+.mobile-menu::details-content { content-visibility: visible; }
 
 footer { padding-block: 44px; }
 footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
