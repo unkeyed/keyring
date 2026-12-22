@@ -1,8 +1,13 @@
 // Native disclosures also work without JavaScript.
 for (const menu of document.querySelectorAll("[data-menu]")) {
   const button = menu.querySelector("summary");
-  document.addEventListener("click", (event) => {
-    if (menu.open && (!menu.contains(event.target) || event.target.closest("a"))) menu.open = false;
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) menu.open = false;
+  });
+  // iOS Safari sends no click for taps on plain content. A scroll sends
+  // pointercancel instead of pointerup, so scrolling leaves the menu open.
+  document.addEventListener("pointerup", (event) => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
   });
   document.addEventListener("focusin", (event) => {
     if (menu.open && !menu.contains(event.target)) menu.open = false;
